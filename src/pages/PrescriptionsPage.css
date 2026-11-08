@@ -1,0 +1,180 @@
+.rx-page {
+  display: grid;
+  gap: 3.5rem;
+  align-items: start;
+}
+
+.rx-form {
+  max-width: 44rem;
+}
+
+.rx-form__submit {
+  width: 100%;
+}
+
+.rx-form__fineprint {
+  margin-top: 0.75rem;
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+@media (min-width: 640px) {
+  .rx-form__submit {
+    width: auto;
+  }
+}
+
+/* File picker: the real input is hidden but still focusable, and the
+   label around it is the big tappable area people see. */
+.rx-file__drop {
+  position: relative;
+  display: block;
+  padding: 1.5rem;
+  border: 2px dashed #b5cbc7;
+  border-radius: var(--radius-lg);
+  background: var(--mist);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+.rx-file__drop:hover {
+  border-color: var(--teal-deep);
+}
+
+.rx-file__drop:focus-within {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.field--invalid .rx-file__drop {
+  border-color: var(--error);
+}
+
+.rx-file__drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.rx-file__empty,
+.rx-file__chosen {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.rx-file__empty svg,
+.rx-file__chosen svg {
+  flex-shrink: 0;
+  color: var(--teal-deep);
+}
+
+.rx-file__thumb {
+  flex-shrink: 0;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.rx-file__name {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rx-file__change {
+  display: block;
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+/* After sending. (Two classes so it wins over the grey .form-done text.) */
+.form-done .rx-done__reference {
+  padding: 0.5rem 1rem;
+  border: 1.5px dashed var(--teal-deep);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-label);
+  font-size: var(--step-2);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--teal-deep);
+}
+
+/* Before opening day */
+.rx-closed {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.rx-closed h2 {
+  font-size: var(--step-3);
+}
+
+.rx-closed p {
+  max-width: var(--measure);
+  margin-bottom: 0.5rem;
+  color: var(--pine-soft);
+}
+
+/* Sidebar */
+.rx-next {
+  padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  border-radius: var(--radius-lg);
+  background: var(--mist);
+}
+
+.rx-next h2 {
+  margin-bottom: 1.25rem;
+  font-size: var(--step-2);
+}
+
+.rx-next ol {
+  display: grid;
+  gap: 0.875rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
+.rx-next li::marker {
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+
+.rx-next__note {
+  display: flex;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+.rx-next__note + .rx-next__note {
+  margin-top: 1rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.rx-next__note svg {
+  flex-shrink: 0;
+  color: var(--teal-deep);
+}
+
+@media (min-width: 1000px) {
+  .rx-page {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 5rem;
+  }
+
+  .rx-next {
+    position: sticky;
+    top: calc(var(--nav-height) + 2rem);
+  }
+}

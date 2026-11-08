@@ -1,0 +1,143 @@
+# GPT Pharm & Meds website
+
+The website for GPT Pharm & Meds, our community pharmacy in Abuja.
+
+It's a React app built with Vite, with a Supabase backend (database, file storage, staff logins and one small server function). Styling is plain CSS, one file per component, and fonts are self-hosted.
+
+**Setting up the backend for the first time?** Follow [supabase/README.md](supabase/README.md). It takes about 20 minutes.
+
+## Running it locally
+
+You'll need Node 20.19 or newer.
+
+```bash
+cp .env.example .env   # then fill in the values
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+## Pages
+
+| Address | Page | File |
+| --- | --- | --- |
+| `/` | Home: a short tour with links to everything else | `src/pages/HomePage.jsx` |
+| `/services` | Services and how prescriptions work | `src/pages/ServicesPage.jsx` |
+| `/products` | Product catalogue, managed from the staff dashboard | `src/pages/ProductsPage.jsx` |
+| `/prescriptions` | Upload a prescription or ask for a refill | `src/pages/PrescriptionsPage.jsx` |
+| `/about` | Why we're opening and the standards we keep | `src/pages/AboutPage.jsx` |
+| `/visit` | Address, map, hours, delivery and contact details | `src/pages/VisitPage.jsx` |
+| `/contact` | Contact form and other ways to reach us | `src/pages/ContactPage.jsx` |
+| `/faq` | Questions and answers | `src/pages/FaqPage.jsx` |
+| `/privacy`, `/terms` | Legal pages | `src/pages/PrivacyPage.jsx`, `TermsPage.jsx` |
+| `/staff` | Staff dashboard (login needed) | `src/staff/` |
+
+Every public page shares the same menu, "get notified" sign-up band and footer, which live in `src/components/Layout.jsx`. The staff dashboard has its own layout and is downloaded only by people who visit it.
+
+## The staff dashboard
+
+Log in at `/staff` with an account an admin has invited (see [supabase/README.md](supabase/README.md#adding-staff)). From there your team can:
+
+- **Prescriptions:** see new requests, open the uploaded prescription, call or WhatsApp the customer, move each request through *New → Being checked → Ready → Out for delivery → Completed*, and add notes. Every status change is recorded with who made it.
+- **Messages:** read contact-form messages, reply by email and mark them handled.
+- **Opening list:** see everyone who signed up and download the list as a spreadsheet.
+- **Products:** add products with photos and prices, switch stock and visibility on and off, and manage categories.
+
+There are three roles. **Staff** and **pharmacists** can do all of the above. **Admins** can also permanently delete records, which you'll need when someone asks for their data to be erased, and manage the team.
+
+**Adding a page:** create it in `src/pages`, add a `<Route>` for it in `src/App.jsx`, add it to `navLinks` in `src/content/site.js` if it belongs in the menu, and add its address to `pages` in `vite.config.js` so it's in the sitemap.
+
+The About page's "Why we're opening" section is written in general terms. If you'd like to tell your own story there, that's the place for it.
+
+## Changing details on the site
+
+Almost everything you'll want to change is in **`src/content/site.js`**: address, phone, WhatsApp, email, opening date, opening hours, delivery areas, services, FAQs and so on.
+
+Anything left as `null` is simply hidden, so the site never shows a half-finished detail. A few things switch on automatically once you fill them in:
+
+| Set this in `site.js` | What appears on the site |
+| --- | --- |
+| `address` | The map and "Get directions" button on the Visit us page, and the address in the footer |
+| `openingDate` | The date in the hero, FAQ and sign-up section. From that day on, the site says "Now open", the sign-up band is hidden and the main button becomes "Plan your visit" |
+| `phone` | A "Call" button in Visit us, and the number in the footer |
+| `whatsapp` | A floating WhatsApp button, plus WhatsApp options on the prescription and contact pages |
+| `acceptPrescriptionRequests` | Leave as `null` and the prescription form opens automatically on `openingDate`. Set `true` to open it early, or `false` to pause it |
+| `pcnPremisesNumber` | Your PCN premises registration in the footer |
+| `social` | Social icons in the footer |
+
+## Launch checklist
+
+Before pointing the domain at the site:
+
+- [ ] Fill in the real `phone`, `whatsapp` and `address` in `src/content/site.js` (or leave them as `null`, never placeholders).
+- [ ] Check that `hello@gptpharm.ng` actually receives mail, or change `email`.
+- [ ] Set `openingDate` once it's confirmed.
+- [ ] Add `pcnPremisesNumber` once the premises licence is issued.
+- [ ] Have a lawyer read the [privacy policy](src/pages/PrivacyPage.jsx) and [terms](src/pages/TermsPage.jsx). They're written for the Nigeria Data Protection Act 2023 but haven't been legally reviewed. Update the `UPDATED` date at the top of each file whenever the wording changes.
+- [ ] Confirm the claims on the page are true on day one: NAFDAC-registered suppliers only, a pharmacist on duty during all opening hours, delivery to the listed areas, and the health checks listed under services.
+- [ ] Check with the Pharmacy Council of Nigeria whether you need any approval to take prescription requests online before you switch the form on. The product catalogue is browse-and-ask only, with no online payment, and prescription-only medicines can never be published on it.
+- [ ] Set up the backend ([supabase/README.md](supabase/README.md)), invite your team, and add a few products.
+- [ ] Send a test prescription request and a test message through the live site, and check they reach the dashboard (and your inbox, if you set up email alerts).
+- [ ] Set the environment variables on your host (see below), including `VITE_SITE_URL`.
+- [ ] After launch, add the site to [Google Search Console](https://search.google.com/search-console) and submit `/sitemap.xml`, and set up a Google Business Profile so you show up on Maps.
+
+## Environment variables
+
+| Name | What it's for |
+| --- | --- |
+| `VITE_SITE_URL` | The live address, e.g. `https://gptpharm.ng`. Used for the canonical link, link previews on WhatsApp and social media, and the sitemap. Without it the site works, but those are left out. |
+| `VITE_SUPABASE_URL` | Your Supabase project URL. |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Your Supabase publishable key. It's safe in the browser: the database's security rules let visitors add things but never read anything back. **Never** use the secret / service_role key here. |
+
+Put them in `.env` for local work, and in your host's environment settings for the live site. `.env` is in `.gitignore`. If it was committed before, untrack it with `git rm --cached .env`.
+
+## Tests
+
+```bash
+npm test
+```
+
+This runs two sets of checks without needing a Supabase project:
+
+- **Database permissions** (`npm run test:db`): loads every migration into a temporary Postgres that mimics Supabase, then tries 64 things as a visitor, a random logged-in user, a staff member and an admin. Examples: can a visitor read prescriptions? Can staff change what a customer wrote? Can anyone publish a prescription-only medicine? Run it after any change in `supabase/migrations`.
+- **Email alerts** (`npm run test:functions`): checks that the notification emails never include names, phone numbers or medicines.
+
+## Deploying
+
+```bash
+npm run build
+```
+
+This creates a `dist/` folder you can put on any static host. Both common hosts are already set up:
+
+- **Vercel:** `vercel.json` handles page routing, security headers and caching.
+- **Netlify:** `public/_redirects` and `public/_headers` do the same job.
+
+If you change the security headers, change them in both places. If you add anything that loads from another domain (analytics, a chat widget, embedded video), add that domain to the `Content-Security-Policy` header or the browser will block it.
+
+## Where things are
+
+```
+src/
+  content/site.js       business details, copy, services, FAQs
+  components/           shared layout, page sections and form fields, each with its own CSS
+  pages/                one file per public page
+  staff/                the staff dashboard (login, prescriptions, messages, opening list, products)
+  lib/                  talking to Supabase, form checks, formatting helpers
+  hooks/                page title and description
+  styles/global.css     colours, type scale, buttons, shared layout
+supabase/
+  migrations/           the database: tables, security rules, storage buckets, functions
+  functions/            notify-staff: emails the team about new requests
+  tests/                the database permission tests
+  README.md             backend setup guide
+public/                 icons, social preview image, host config
+vite.config.js          build settings, sitemap, robots.txt, structured data
+```
+
+## Design notes
+
+- **Colours:** the brand teal `#229991` is used for large shapes. Text and buttons use the deeper `#136b66` so they meet contrast guidelines on white.
+- **Type:** Young Serif for headings, Hanken Grotesk for everything else, and IBM Plex Mono only on the prescription label in the hero.
+- **Motion:** one entrance animation on the hero bottle. It's switched off for anyone who has reduced motion turned on.

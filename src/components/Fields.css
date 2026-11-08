@@ -1,0 +1,223 @@
+.form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.form__row {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .form__row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.form__section {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.form__section-title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+}
+
+.field__label {
+  font-weight: 600;
+}
+
+.field__optional {
+  font-weight: 400;
+  color: var(--pine-soft);
+}
+
+.field__hint {
+  margin-top: -0.125rem;
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+.field__input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-size: 1rem; /* 16px stops iOS zooming in on focus */
+  line-height: 1.5;
+  transition: border-color 160ms var(--ease);
+}
+
+.field__input:hover {
+  border-color: #b5cbc7;
+}
+
+.field__input:focus {
+  border-color: var(--teal-deep);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(34 153 145 / 0.25);
+}
+
+.field__input--area {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.field__input--select {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230f2b29' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+}
+
+.field--invalid .field__input {
+  border-color: var(--error);
+}
+
+.field__error {
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--error);
+}
+
+/* Radio cards */
+.choices {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+  border: 0;
+}
+
+.choices__grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .choices__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+.choice:hover {
+  border-color: #b5cbc7;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--teal-deep);
+  background: var(--teal-mint);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.choice input {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.2rem;
+  accent-color: var(--teal-deep);
+}
+
+.choice__body {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.choice__title {
+  font-weight: 600;
+}
+
+.choice__text {
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+/* Checkbox with a sentence next to it, e.g. consent */
+.check {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.check input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  accent-color: var(--teal-deep);
+}
+
+.form-alert {
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-sm);
+  background: #fdf0ef;
+  font-weight: 500;
+  color: var(--error);
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* The confirmation that replaces a form once it's sent */
+.form-done {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+
+.form-done__tick {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--teal-mint);
+  color: var(--teal-deep);
+}
+
+.form-done h2 {
+  font-size: var(--step-3);
+}
+
+.form-done p {
+  max-width: var(--measure);
+  color: var(--pine-soft);
+}
