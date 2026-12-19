@@ -274,6 +274,32 @@ create trigger staff_members_keep_an_admin
   for each row execute function public.keep_an_admin();
 
 
+-- Only an admin can make someone an admin or change an admin's role, even
+-- if a manager has been given staff.manage. Changes made directly in the
+-- Supabase SQL editor (no logged-in user) are allowed.
+create or replace function public.guard_admin_role()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if auth.uid() is not null
+     and (old.role = 'admin' or new.role = 'admin')
+     and (old.role is distinct from new.role or old.is_active is distinct from new.is_active)
+     and not public.is_admin() then
+    raise exception 'Only an admin can change who is an admin.' using errcode = 'PT403';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists staff_members_guard_admin_role on public.staff_members;
+create trigger staff_members_guard_admin_role
+  before update on public.staff_members
+  for each row execute function public.guard_admin_role();
+
+
 -- ---------------------------------------------------------------------------
 -- Existing tables: swap "any staff member" for the right permission
 -- ---------------------------------------------------------------------------
