@@ -13,7 +13,8 @@ const FILE_LINK_SECONDS = 10 * 60;
 export default function PrescriptionDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { session, isAdmin } = useStaff();
+  const { session, can } = useStaff();
+  const canDelete = can("records.delete");
   const [state, setState] = useState({ status: "loading" });
   const [form, setForm] = useState({ status: "", staff_notes: "" });
   const [saving, setSaving] = useState(false);
@@ -262,7 +263,7 @@ export default function PrescriptionDetail() {
             </ol>
           </section>
 
-          {isAdmin && (
+          {canDelete && (
             <section className="panel panel--danger">
               <h2>Delete</h2>
               <p className="staff-muted">

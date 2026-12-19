@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 
 import Layout from "./components/Layout.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
@@ -40,6 +40,7 @@ export default function App() {
           <Route path="terms" element={<TermsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
+        <Route path="admin/*" element={<AdminRedirect />} />
         <Route
           path="staff/*"
           element={
@@ -51,4 +52,10 @@ export default function App() {
       </Routes>
     </>
   );
+}
+
+// /admin is the address people tend to guess, so send it to the dashboard.
+function AdminRedirect() {
+  const { pathname, search } = useLocation();
+  return <Navigate to={pathname.replace(/^\/admin/, "/staff") + search} replace />;
 }
