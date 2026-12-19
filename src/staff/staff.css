@@ -26,7 +26,15 @@
 }
 
 .portal--collapsed {
-  grid-template-columns: var(--nav-width-collapsed) minmax(0, 1fr);
+  --nav-width: var(--nav-width-collapsed);
+  grid-template-columns: var(--nav-width) minmax(0, 1fr);
+}
+
+/* Carry the sidebar's white down past its sticky panel on long pages */
+@media (min-width: 900px) {
+  .portal {
+    background: linear-gradient(to right, var(--paper) var(--nav-width), var(--mist) var(--nav-width));
+  }
 }
 
 .portal-nav {
@@ -262,7 +270,7 @@
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 40;
-    width: min(85vw, var(--nav-width));
+    width: min(85vw, 15rem);
     transform: translateX(-100%);
     transition: transform 0.2s var(--ease);
   }
@@ -400,6 +408,7 @@
 .staff-field input,
 .staff-field select,
 .staff-field textarea,
+.staff-select,
 .categories input {
   width: 100%;
   min-height: 2.75rem;
@@ -412,6 +421,7 @@
 
 .staff-search input:focus,
 .staff-field :is(input, select, textarea):focus,
+.staff-select:focus,
 .categories input:focus {
   border-color: var(--teal-deep);
   outline: none;
@@ -1122,4 +1132,207 @@ body:has(.staff) {
 
 .staff-main > .panel + .panel {
   margin-top: 1rem;
+}
+
+/* Inline select in a table row, e.g. a person's role */
+.staff-select {
+  width: auto;
+  min-width: 11rem;
+  min-height: 2.25rem;
+  padding-block: 0.25rem;
+  font-size: var(--step--1);
+}
+
+.staff-table tr.is-muted td {
+  color: var(--pine-soft);
+}
+
+.staff-table tr.is-muted strong {
+  text-decoration: line-through;
+  text-decoration-color: var(--line);
+}
+
+/* Dialog boxes */
+.modal {
+  width: min(calc(100vw - 2rem), 30rem);
+  margin: auto;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--pine);
+  box-shadow: 0 24px 64px rgb(15 43 41 / 0.25);
+}
+
+.modal::backdrop {
+  background: rgb(15 43 41 / 0.4);
+}
+
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.modal__head h2 {
+  font-size: var(--step-1);
+}
+
+.modal__close {
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--pine-soft);
+  cursor: pointer;
+}
+
+.modal__close:hover {
+  background: var(--mist);
+  color: var(--pine);
+}
+
+/* Role permissions grid */
+.permissions {
+  margin-top: 2rem;
+}
+
+.permissions summary {
+  cursor: pointer;
+}
+
+.permissions summary h2 {
+  display: inline;
+  margin: 0;
+}
+
+.permissions > p {
+  margin: 0.75rem 0 1rem;
+}
+
+.permissions__grid th[scope="row"] {
+  font-weight: 400;
+}
+
+.permissions__grid td {
+  text-align: center;
+}
+
+/* Each area is its own tbody, so put back the line the shared table style
+   leaves off the last row */
+.permissions__grid tbody:not(:last-child) tr:last-child :is(th, td) {
+  border-bottom: 1px solid var(--line);
+}
+
+.permissions__grid input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--teal-deep);
+}
+
+.permissions__area {
+  background: var(--mist);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Activity log */
+.staff-field--inline {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.activity {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  list-style: none;
+  padding: 0;
+}
+
+.activity__entry {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.activity__entry:last-child {
+  border-bottom: 0;
+}
+
+.activity__line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-size: var(--step--1);
+}
+
+.activity__line a {
+  color: var(--teal-deep);
+}
+
+.activity__changes {
+  display: grid;
+  gap: 0.125rem;
+  padding-left: 1rem;
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+  overflow-wrap: anywhere;
+}
+
+.activity__changes del {
+  color: var(--pine-soft);
+}
+
+.activity__changes ins {
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--pine);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+/* Loading placeholders */
+.skeleton {
+  display: block;
+  height: 0.875rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--mist), var(--line), var(--mist));
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+
+.skeleton--short {
+  width: 30%;
+}
+
+@keyframes skeleton {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.panel > .staff-muted {
+  margin-bottom: 1rem;
 }

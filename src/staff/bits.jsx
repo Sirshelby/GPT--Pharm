@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Small building blocks used across the dashboard.
 
@@ -78,5 +78,29 @@ export function FilterTabs({ value, onChange, options, label }) {
         </button>
       ))}
     </div>
+  );
+}
+
+// A form in a dialog box. Uses the browser's own <dialog>, which keeps
+// keyboard focus inside and closes on Escape.
+export function Modal({ open, title, onClose, children }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog ref={ref} className="modal" onClose={onClose} aria-labelledby="modal-title">
+      <div className="modal__head">
+        <h2 id="modal-title">{title}</h2>
+        <button type="button" className="modal__close" onClick={onClose} aria-label="Close">
+          ×
+        </button>
+      </div>
+      {open && children}
+    </dialog>
   );
 }
