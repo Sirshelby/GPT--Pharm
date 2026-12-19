@@ -11,6 +11,8 @@ import EnquiriesList from "./EnquiriesList.jsx";
 import SignupsList from "./SignupsList.jsx";
 import ProductsList from "./ProductsList.jsx";
 import ProductEditor from "./ProductEditor.jsx";
+import TeamPage from "./TeamPage.jsx";
+import ActivityPage from "./ActivityPage.jsx";
 import AccountPage from "./AccountPage.jsx";
 import "./staff.css";
 
@@ -37,6 +39,8 @@ export default function StaffApp() {
           <Route path="products" element={<Allowed permission="products.manage"><ProductsList /></Allowed>} />
           <Route path="products/new" element={<Allowed permission="products.manage"><ProductEditor /></Allowed>} />
           <Route path="products/:id" element={<Allowed permission="products.manage"><ProductEditor /></Allowed>} />
+          <Route path="team" element={<Allowed permission="staff.manage"><TeamPage /></Allowed>} />
+          <Route path="activity" element={<Allowed permission="audit.view"><ActivityPage /></Allowed>} />
           <Route path="account" element={<AccountPage />} />
           <Route path="*" element={<Home />} />
         </Route>

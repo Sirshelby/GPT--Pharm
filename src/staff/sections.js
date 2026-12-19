@@ -17,6 +17,13 @@ export const SECTION_GROUPS = [
     label: "Customers",
     sections: [{ to: "/staff/signups", label: "Opening list", icon: "list", permission: "signups.view" }],
   },
+  {
+    label: "Admin",
+    sections: [
+      { to: "/staff/team", label: "Team", icon: "team", permission: "staff.manage" },
+      { to: "/staff/activity", label: "Activity log", icon: "activity", permission: "audit.view" },
+    ],
+  },
 ];
 
 export function sectionsFor(can) {
