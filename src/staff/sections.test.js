@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+
+import { homeFor, sectionsFor } from "./sections.js";
+
+const canOnly = (...allowed) => (permission) => allowed.includes(permission);
+
+describe("sectionsFor", () => {
+  it("shows a cashier nothing they can't use", () => {
+    expect(sectionsFor(canOnly("sales.create"))).toEqual([]);
+  });
+
+  it("drops empty groups and keeps the order", () => {
+    const groups = sectionsFor(canOnly("signups.view", "enquiries.view"));
+    expect(groups.map((group) => group.label)).toEqual(["Pharmacy", "Customers"]);
+    expect(groups[0].sections.map((section) => section.label)).toEqual(["Messages"]);
+  });
+});
+
+describe("homeFor", () => {
+  it("opens on prescriptions for pharmacy staff", () => {
+    expect(homeFor(canOnly("prescriptions.view", "products.manage"))).toBe("/staff/prescriptions");
+  });
+
+  it("falls back to the account page when no section applies", () => {
+    expect(homeFor(canOnly())).toBe("/staff/account");
+  });
+});

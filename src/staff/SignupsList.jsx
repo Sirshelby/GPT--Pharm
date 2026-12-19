@@ -6,7 +6,8 @@ import { ConfirmButton, Empty, LoadError } from "./bits.jsx";
 import { formatDate } from "./format.js";
 
 export default function SignupsList() {
-  const { isAdmin } = useStaff();
+  const { can } = useStaff();
+  const canDelete = can("records.delete");
   const [state, setState] = useState({ status: "loading", rows: [] });
   const [search, setSearch] = useState("");
 
@@ -93,7 +94,7 @@ export default function SignupsList() {
                 <th scope="col">Name</th>
                 <th scope="col">Email</th>
                 <th scope="col">Signed up</th>
-                {isAdmin && (
+                {canDelete && (
                   <th scope="col">
                     <span className="visually-hidden">Actions</span>
                   </th>
@@ -108,7 +109,7 @@ export default function SignupsList() {
                     <a href={`mailto:${row.email}`}>{row.email}</a>
                   </td>
                   <td data-label="Signed up">{formatDate(row.created_at)}</td>
-                  {isAdmin && (
+                  {canDelete && (
                     <td className="staff-table__actions">
                       <ConfirmButton onConfirm={() => remove(row.id)} confirmLabel="Remove">
                         Remove

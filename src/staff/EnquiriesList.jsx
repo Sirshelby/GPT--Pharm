@@ -80,7 +80,8 @@ export default function EnquiriesList() {
 }
 
 function Enquiry({ row, open, onToggle, onChanged }) {
-  const { session, isAdmin } = useStaff();
+  const { session, can } = useStaff();
+  const canDelete = can("records.delete");
   const [notes, setNotes] = useState(row.staff_notes ?? "");
   const [problem, setProblem] = useState("");
 
@@ -190,7 +191,7 @@ function Enquiry({ row, open, onToggle, onChanged }) {
               {problem}
             </p>
           )}
-          {isAdmin && (
+          {canDelete && (
             <div className="message__danger">
               <ConfirmButton onConfirm={remove}>Delete message</ConfirmButton>
             </div>

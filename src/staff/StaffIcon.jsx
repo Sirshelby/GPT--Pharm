@@ -1,0 +1,51 @@
+import Icon from "../components/Icon.jsx";
+
+// Extra icons for the dashboard sidebar, drawn to match the site's own set
+// (24px grid, 1.75 stroke). Kept here so the public site doesn't carry them.
+
+const paths = {
+  box: (
+    <>
+      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+      <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
+    </>
+  ),
+  list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+  team: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2A6.5 6.5 0 0 1 21.5 20" />
+    </>
+  ),
+  activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
+  shield: (
+    <>
+      <path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6l-7-3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  logout: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" />,
+  collapse: <path d="M4 5v14M20 12H9m4-4-4 4 4 4" />,
+  expand: <path d="M4 5v14M9 12h11m-4-4 4 4-4 4" />,
+};
+
+export default function StaffIcon({ name, size = 20, label }) {
+  if (!paths[name]) return <Icon name={name} size={size} label={label} />;
+
+  const a11y = label ? { role: "img", "aria-label": label } : { "aria-hidden": true };
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...a11y}
+    >
+      {paths[name]}
+    </svg>
+  );
+}
