@@ -12,7 +12,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:db": "node supabase/tests/permissions.test.mjs supabase/migrations",
-    "test:functions": "node --experimental-strip-types supabase/functions/notify-staff/message.test.ts",
+    "test:functions": "node --experimental-strip-types supabase/functions/notify-staff/message.test.ts && node --experimental-strip-types supabase/functions/invite-staff/invite.test.ts",
     "test:app": "vitest run",
     "test": "npm run test:app && npm run test:db && npm run test:functions"
   },
