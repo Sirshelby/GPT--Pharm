@@ -79,4 +79,29 @@ export default async function roleChecks({ db, as, check, denied, ADMIN, STAFF }
   check("the last admin can't demote themselves", r.code === "PT400", r);
   r = await as("authenticated", ADMIN, "update public.staff_members set is_active = false where user_id = $1", [ADMIN]);
   check("or switch themselves off", r.code === "PT400", r);
+
+  console.log("\nActivity log");
+  r = await as("authenticated", ADMIN, "select action, actor, old_values, new_values from public.audit_log where table_name = 'role_permissions' order by id desc limit 1");
+  check("records permission changes and who made them", r.rows?.[0]?.action === "insert" && r.rows[0].actor === ADMIN, r);
+  r = await as("authenticated", ADMIN, "select new_values from public.audit_log where table_name = 'products' and action = 'update' order by id desc limit 1");
+  check("keeps only the columns that changed", JSON.stringify(r.rows?.[0]?.new_values) === '{"in_stock":false}', r);
+  r = await as("authenticated", STAFF, "select * from public.audit_log");
+  check("pharmacists can't read it", r.rows?.length === 0, r);
+  r = await as("authenticated", ADMIN, "delete from public.audit_log");
+  check("nobody can delete from it", denied(r), r);
+  r = await as("authenticated", ADMIN, "update public.audit_log set actor = null");
+  check("nobody can edit it", denied(r), r);
+
+  r = await as("authenticated", ADMIN, "select id, reference from public.prescription_requests order by created_at desc limit 1");
+  const { id: requestId, reference } = r.rows[0];
+  await as("authenticated", ADMIN, "update public.prescription_requests set staff_notes = 'Patient asked about dosage' where id = $1", [requestId]);
+  await as("authenticated", ADMIN, "delete from public.prescription_requests where id = $1", [requestId]);
+  r = await as("authenticated", ADMIN, "select action, old_values, new_values from public.audit_log where record_id = $1 order by id", [requestId]);
+  check(
+    `erasing ${reference} keeps the log entries but drops what they said`,
+    r.rows?.length === 2 && r.rows.every((row) => row.old_values === null && row.new_values === null),
+    r
+  );
+  r = await as("anon", null, "select * from public.audit_log");
+  check("visitors can't read it", denied(r), r);
 }
