@@ -10,6 +10,7 @@ You'll need Node 20.19 or newer, and a free account at [supabase.com](https://su
 | --- | --- |
 | `migrations/` | The database, in order: tables, security rules, storage buckets and the functions the website calls. Safe to run more than once. |
 | `functions/notify-staff/` | A small server function that emails your team when a request or message comes in. Optional. |
+| `functions/invite-staff/` | Sends staff invites from the Team page. |
 | `tests/` | Permission tests. Run `npm run test:db` from the project root. |
 | `seed.sql` | Example products, for local development only. Never added to the live database. |
 | `config.toml` | Settings for the Supabase command-line tool. |
@@ -78,16 +79,31 @@ Put both in `.env` for local work and in your host's environment settings (Verce
 
 ## Adding staff
 
-Do the same as step 5, with their email and the role `pharmacist` or `staff` instead of `admin`. Admins are the only ones who can permanently delete records, so keep that to one or two people.
+Once you're in as an admin, add everyone else from the dashboard: **Team → Invite someone**. They get an email to choose a password, with the role you picked. This needs the `invite-staff` function, deployed once:
 
-**When someone leaves**, remove their access straight away:
-
-```sql
-delete from public.staff_members
-where user_id = (select id from auth.users where email = 'them@example.com');
+```bash
+npx supabase functions deploy invite-staff
+npx supabase secrets set SITE_URL="https://gptpharm.ng"
 ```
 
-Then delete them under **Authentication → Users** too. The history of what they did stays, shown as "a former staff member".
+(Leave `--no-verify-jwt` off for this one: it should only answer logged-in staff.)
+
+There are six roles. You can change what each one may do under **Team → What each role can do**.
+
+| Role | Meant for |
+| --- | --- |
+| `admin` | One or two owners. Everything, including the team, settings and permanent deletion. Can't be restricted |
+| `manager` | Running the pharmacy day to day: stock, suppliers, sales, refunds, reports, the activity log |
+| `pharmacist` | Prescriptions (including verifying and dispensing), medicine records, customers |
+| `assistant` | Stock, orders, messages and helping with prescriptions, but not verifying them |
+| `cashier` | The till. No access to prescriptions or messages |
+| `inventory_officer` | Stock, purchasing and suppliers |
+
+Accounts that were `staff` before the roles changed became `assistant`, with the same access as before.
+
+**When someone leaves**, open **Team** and click **Switch off** next to their name. They're locked out straight away, and their name stays on everything they worked on. There must always be at least one active admin, so the dashboard won't let the last one be switched off or demoted.
+
+**Two-factor login:** everyone can turn it on from the profile menu, under **Login and security**. Ask admins, managers and pharmacists to do it. Once it's on, the database ignores that account until the code has been entered, so a stolen password alone isn't enough.
 
 ## 6. Email alerts (optional, recommended)
 
@@ -150,4 +166,4 @@ npx supabase db push
 
 ## How the security works, in one paragraph
 
-Every table has row-level security switched on. Visitors (the publishable key) can read published products and categories, add themselves to the opening list, and send messages and prescription requests through two checked database functions, `submit_enquiry` and `submit_prescription_request`. Those functions validate everything, need consent for prescriptions, check that an uploaded photo really exists, and slow down anyone sending too many. Visitors can upload a prescription photo into a private bucket, but can't list, open or replace any file in it, including their own. Logged-in users see nothing unless they're in `staff_members`. Staff can update the status and notes on a request, but can't change what the customer sent. Only admins can delete. `npm run test:db` checks all of this.
+Every table has row-level security switched on. Visitors (the publishable key) can read published products and categories, add themselves to the opening list, and send messages and prescription requests through two checked database functions, `submit_enquiry` and `submit_prescription_request`. Those functions validate everything, need consent for prescriptions, check that an uploaded photo really exists, and slow down anyone sending too many. Visitors can upload a prescription photo into a private bucket, but can't list, open or replace any file in it, including their own. Logged-in users see nothing unless they're active in `staff_members`, and then only what their role's permissions allow (`has_permission()`): a cashier can't open prescriptions, for example. Staff can update the status and notes on a request, but can't change what the customer sent. Only admins can delete. Every change staff make is written to `audit_log` by the database itself. `npm run test:db` checks all of this.

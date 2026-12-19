@@ -31,7 +31,7 @@ Then open http://localhost:5173.
 | `/contact` | Contact form and other ways to reach us | `src/pages/ContactPage.jsx` |
 | `/faq` | Questions and answers | `src/pages/FaqPage.jsx` |
 | `/privacy`, `/terms` | Legal pages | `src/pages/PrivacyPage.jsx`, `TermsPage.jsx` |
-| `/staff` | Staff dashboard (login needed) | `src/staff/` |
+| `/staff` | Staff dashboard (login needed). `/admin` redirects here | `src/staff/` |
 
 Every public page shares the same menu, "get notified" sign-up band and footer, which live in `src/components/Layout.jsx`. The staff dashboard has its own layout and is downloaded only by people who visit it.
 
@@ -44,7 +44,11 @@ Log in at `/staff` with an account an admin has invited (see [supabase/README.md
 - **Opening list:** see everyone who signed up and download the list as a spreadsheet.
 - **Products:** add products with photos and prices, switch stock and visibility on and off, and manage categories.
 
-There are three roles. **Staff** and **pharmacists** can do all of the above. **Admins** can also permanently delete records, which you'll need when someone asks for their data to be erased, and manage the team.
+- **Team** (admins): invite staff, change roles, switch access off, and choose what each role can do.
+- **Activity log** (admins and managers): who changed what and when, recorded by the database.
+- **Login and security** (everyone): turn on two-factor login with an authenticator app.
+
+There are six roles: admin, manager, pharmacist, pharmacy assistant, cashier and inventory officer. Each person only sees the sections their role allows, and the database enforces the same rules, so hiding a menu item is never the only lock. See [supabase/README.md](supabase/README.md#adding-staff) for what each role is for.
 
 **Adding a page:** create it in `src/pages`, add a `<Route>` for it in `src/App.jsx`, add it to `navLinks` in `src/content/site.js` if it belongs in the menu, and add its address to `pages` in `vite.config.js` so it's in the sitemap.
 
@@ -98,10 +102,11 @@ Put them in `.env` for local work, and in your host's environment settings for t
 npm test
 ```
 
-This runs two sets of checks without needing a Supabase project:
+This runs three sets of checks without needing a Supabase project:
 
-- **Database permissions** (`npm run test:db`): loads every migration into a temporary Postgres that mimics Supabase, then tries 64 things as a visitor, a random logged-in user, a staff member and an admin. Examples: can a visitor read prescriptions? Can staff change what a customer wrote? Can anyone publish a prescription-only medicine? Run it after any change in `supabase/migrations`.
-- **Email alerts** (`npm run test:functions`): checks that the notification emails never include names, phone numbers or medicines.
+- **App** (`npm run test:app`): Vitest unit tests for the helpers in `src/`, next to the files they test (`*.test.js`).
+- **Database permissions** (`npm run test:db`): loads every migration into a temporary Postgres that mimics Supabase, then tries about a hundred things as a visitor, a random logged-in user and each staff role, including switched-off accounts, two-factor login and the activity log. Examples: can a visitor read prescriptions? Can staff change what a customer wrote? Can anyone publish a prescription-only medicine? Run it after any change in `supabase/migrations`.
+- **Server functions** (`npm run test:functions`): checks that the notification emails never include names, phone numbers or medicines, and that staff invites are validated.
 
 ## Deploying
 
