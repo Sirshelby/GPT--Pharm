@@ -74,6 +74,22 @@ export default async function roleChecks({ db, as, check, denied, ADMIN, STAFF }
   r = await as("authenticated", ADMIN, "update public.staff_members set full_name = 'Hacked', user_id = gen_random_uuid() where user_id = $1", [CASHIER]);
   check("an admin can't reassign a staff row to another login", denied(r), r);
 
+  console.log("\nManager given staff.manage");
+  const MANAGER = "88888888-8888-4888-8888-888888888888";
+  await db.exec(`
+    insert into auth.users values ('${MANAGER}','boss@x.ng');
+    insert into public.staff_members (user_id, full_name, role) values ('${MANAGER}','Mo Manager','manager');
+    insert into public.role_permissions values ('manager', 'staff.manage');
+  `);
+  r = await as("authenticated", MANAGER, "update public.staff_members set role = 'pharmacist' where user_id = $1", [CASHIER]);
+  check("can change a cashier's role", r.affected === 1, r);
+  r = await as("authenticated", MANAGER, "update public.staff_members set role = 'admin' where user_id = $1", [MANAGER]);
+  check("can't make themselves an admin", r.code === "PT403", r);
+  r = await as("authenticated", MANAGER, "update public.staff_members set is_active = false where user_id = $1", [ADMIN]);
+  check("can't switch off an admin", r.code === "PT403", r);
+  await db.exec("delete from public.role_permissions where role = 'manager' and permission = 'staff.manage'");
+  await db.exec(`update public.staff_members set role = 'cashier' where user_id = '${CASHIER}'`);
+
   console.log("\nAlways one admin");
   r = await as("authenticated", ADMIN, "update public.staff_members set role = 'manager' where user_id = $1", [ADMIN]);
   check("the last admin can't demote themselves", r.code === "PT400", r);
@@ -81,7 +97,7 @@ export default async function roleChecks({ db, as, check, denied, ADMIN, STAFF }
   check("or switch themselves off", r.code === "PT400", r);
 
   console.log("\nActivity log");
-  r = await as("authenticated", ADMIN, "select action, actor, old_values, new_values from public.audit_log where table_name = 'role_permissions' order by id desc limit 1");
+  r = await as("authenticated", ADMIN, "select action, actor from public.audit_log where table_name = 'role_permissions' and record_id = 'cashier/sales.discount' order by id limit 1");
   check("records permission changes and who made them", r.rows?.[0]?.action === "insert" && r.rows[0].actor === ADMIN, r);
   r = await as("authenticated", ADMIN, "select new_values from public.audit_log where table_name = 'products' and action = 'update' order by id desc limit 1");
   check("keeps only the columns that changed", JSON.stringify(r.rows?.[0]?.new_values) === '{"in_stock":false}', r);
