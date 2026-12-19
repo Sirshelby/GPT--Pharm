@@ -86,6 +86,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), seo(env.VITE_SITE_URL)],
+    test: {
+      environment: "jsdom",
+      include: ["src/**/*.test.{js,jsx}"],
+      setupFiles: ["src/test/setup.js"],
+    },
     build: {
       // Vite normally inlines tiny files as data: URLs. Our security headers
       // only allow fonts from our own domain, so keep fonts as real files.
