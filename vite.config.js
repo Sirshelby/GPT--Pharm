@@ -59,7 +59,7 @@ function seo(siteUrl) {
     generateBundle() {
       // The staff dashboard needs a login anyway, but there's no reason for
       // search engines to even try it.
-      const robots = ["User-agent: *", "Allow: /", "Disallow: /staff", ...(url ? ["", `Sitemap: ${url}/sitemap.xml`] : [])];
+      const robots = ["User-agent: *", "Allow: /", "Disallow: /staff", "Disallow: /admin", ...(url ? ["", `Sitemap: ${url}/sitemap.xml`] : [])];
       this.emitFile({ type: "asset", fileName: "robots.txt", source: robots.join("\n") + "\n" });
 
       if (!url) {
@@ -86,6 +86,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), seo(env.VITE_SITE_URL)],
+    test: {
+      environment: "jsdom",
+      include: ["src/**/*.test.{js,jsx}"],
+      setupFiles: ["src/test/setup.js"],
+    },
     build: {
       // Vite normally inlines tiny files as data: URLs. Our security headers
       // only allow fonts from our own domain, so keep fonts as real files.

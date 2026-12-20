@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 
-import { StaffSessionProvider } from "./session.jsx";
+import { StaffSessionProvider, useStaff } from "./session.jsx";
+import { homeFor } from "./sections.js";
 import StaffLayout from "./StaffLayout.jsx";
 import LoginPage from "./LoginPage.jsx";
 import SetPasswordPage from "./SetPasswordPage.jsx";
@@ -10,10 +11,14 @@ import EnquiriesList from "./EnquiriesList.jsx";
 import SignupsList from "./SignupsList.jsx";
 import ProductsList from "./ProductsList.jsx";
 import ProductEditor from "./ProductEditor.jsx";
+import TeamPage from "./TeamPage.jsx";
+import ActivityPage from "./ActivityPage.jsx";
+import AccountPage from "./AccountPage.jsx";
 import "./staff.css";
 
-// Everything under /staff. This whole folder is loaded only when someone
-// visits the dashboard, so customers never download it.
+// Everything under /staff (and /admin, which redirects here). This whole
+// folder is loaded only when someone visits the dashboard, so customers
+// never download it.
 //
 // Links inside the dashboard always use full paths ("/staff/products"),
 // because relative ones resolve unpredictably under a nested <Routes>.
@@ -26,17 +31,32 @@ export default function StaffApp() {
         <Route path="login" element={<LoginPage />} />
         <Route path="set-password" element={<SetPasswordPage />} />
         <Route element={<StaffLayout />}>
-          <Route index element={<Navigate to="/staff/prescriptions" replace />} />
-          <Route path="prescriptions" element={<PrescriptionsList />} />
-          <Route path="prescriptions/:id" element={<PrescriptionDetail />} />
-          <Route path="enquiries" element={<EnquiriesList />} />
-          <Route path="signups" element={<SignupsList />} />
-          <Route path="products" element={<ProductsList />} />
-          <Route path="products/new" element={<ProductEditor />} />
-          <Route path="products/:id" element={<ProductEditor />} />
-          <Route path="*" element={<Navigate to="/staff/prescriptions" replace />} />
+          <Route index element={<Home />} />
+          <Route path="prescriptions" element={<Allowed permission="prescriptions.view"><PrescriptionsList /></Allowed>} />
+          <Route path="prescriptions/:id" element={<Allowed permission="prescriptions.view"><PrescriptionDetail /></Allowed>} />
+          <Route path="enquiries" element={<Allowed permission="enquiries.view"><EnquiriesList /></Allowed>} />
+          <Route path="signups" element={<Allowed permission="signups.view"><SignupsList /></Allowed>} />
+          <Route path="products" element={<Allowed permission="products.manage"><ProductsList /></Allowed>} />
+          <Route path="products/new" element={<Allowed permission="products.manage"><ProductEditor /></Allowed>} />
+          <Route path="products/:id" element={<Allowed permission="products.manage"><ProductEditor /></Allowed>} />
+          <Route path="team" element={<Allowed permission="staff.manage"><TeamPage /></Allowed>} />
+          <Route path="activity" element={<Allowed permission="audit.view"><ActivityPage /></Allowed>} />
+          <Route path="account" element={<AccountPage />} />
+          <Route path="*" element={<Home />} />
         </Route>
       </Routes>
     </StaffSessionProvider>
   );
+}
+
+function Home() {
+  const { can } = useStaff();
+  return <Navigate to={homeFor(can)} replace />;
+}
+
+// Someone following an old link to a page their role doesn't cover goes to
+// their own starting page instead of seeing an empty screen.
+function Allowed({ permission, children }) {
+  const { can } = useStaff();
+  return can(permission) ? children : <Home />;
 }

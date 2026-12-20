@@ -18,12 +18,15 @@ await db.exec(`
   create table auth.users (id uuid primary key, email text);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  create function auth.jwt() returns jsonb language sql stable as
+    $$ select jsonb_build_object('aal', coalesce(nullif(current_setting('request.jwt.claim.aal', true), ''), 'aal1')) $$;
+  create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid, status text);
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
   create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id),
     name text, owner uuid, created_at timestamptz default now(), unique (bucket_id, name));
   alter table storage.objects enable row level security;
   grant usage on schema public, auth, storage to anon, authenticated;
-  grant execute on function auth.uid() to anon, authenticated;
+  grant execute on function auth.uid(), auth.jwt() to anon, authenticated;
   grant select, insert, update, delete on storage.objects to anon, authenticated;
   grant select on storage.buckets to anon, authenticated;
   -- Supabase hands every new table in public to anon/authenticated by default;
@@ -51,9 +54,10 @@ await db.exec(`
 `);
 
 let pass = 0, fail = 0;
-async function as(role, uid, sql, params = []) {
+async function as(role, uid, sql, params = [], { aal = "aal1" } = {}) {
   await db.exec("reset role");
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [uid ?? ""]);
+  await db.query("select set_config('request.jwt.claim.aal', $1, false)", [aal]);
   await db.exec(`set role ${role}`);
   try { const r = await db.query(sql, params); return { rows: r.rows, affected: r.affectedRows }; }
   catch (e) { return { error: e.message, code: e.code }; }
@@ -198,12 +202,15 @@ r = await as("authenticated", STAFF, "update public.product_categories set name=
 check("can rename a category", r.affected === 1, r);
 r = await as("authenticated", STAFF, "insert into storage.objects (bucket_id,name) values ('product-images','ors.jpg')");
 check("can upload product photos", !r.error, r);
-r = await as("authenticated", STAFF, `insert into public.staff_members values ('${RANDO}','New person','staff')`);
+r = await as("authenticated", STAFF, `insert into public.staff_members values ('${RANDO}','New person','assistant')`);
 check("cannot add staff (admins only)", denied(r), r);
 
 console.log("\nAdmin");
-r = await as("authenticated", ADMIN, `insert into public.staff_members values ('${RANDO}','New person','staff')`);
-check("can add a staff member", !r.error, r);
+r = await as("authenticated", ADMIN, `insert into public.staff_members values ('${RANDO}','New person','assistant')`);
+check("adds staff only through the invite function, not directly", denied(r), r);
+r = await as("authenticated", ADMIN, `update public.staff_members set role='manager' where user_id='${STAFF}'`);
+check("can change someone's role", r.affected === 1, r);
+await as("authenticated", ADMIN, `update public.staff_members set role='pharmacist' where user_id='${STAFF}'`);
 r = await as("authenticated", ADMIN, "delete from public.signups where lower(email)='amaka@x.ng'");
 check("can remove someone from the opening list", r.affected === 1, r);
 r = await as("authenticated", ADMIN, "delete from storage.objects where bucket_id='prescriptions'");
@@ -212,6 +219,8 @@ r = await as("authenticated", ADMIN, "delete from public.prescription_requests w
 check("can delete a request (and its history goes with it)", r.affected === 1, r);
 r = await as("authenticated", ADMIN, "select count(*)::int as n from public.prescription_request_events e where not exists (select 1 from public.prescription_requests p where p.id=e.request_id)");
 check("no orphaned history left behind", r.rows?.[0]?.n === 0, r);
+
+await import("./roles.checks.mjs").then((m) => m.default({ db, as, check, denied, ADMIN, STAFF, RANDO }));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
