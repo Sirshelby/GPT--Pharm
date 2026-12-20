@@ -221,7 +221,7 @@ r = await as("authenticated", ADMIN, "select count(*)::int as n from public.pres
 check("no orphaned history left behind", r.rows?.[0]?.n === 0, r);
 
 const context = { db, as, check, denied, ADMIN, STAFF, RANDO };
-for (const file of ["./roles.checks.mjs", "./inventory.checks.mjs"]) {
+for (const file of ["./roles.checks.mjs", "./inventory.checks.mjs", "./purchasing.checks.mjs"]) {
   await (await import(file)).default(context);
 }
 
