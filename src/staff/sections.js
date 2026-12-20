@@ -25,6 +25,20 @@ export const SECTION_GROUPS = [
     ],
   },
   {
+    label: "Purchasing",
+    sections: [
+      {
+        to: "/staff/purchase-orders",
+        label: "Purchase orders",
+        icon: "clipboard",
+        permission: ["purchasing.manage", "inventory.receive"],
+        countKey: "orders",
+        countLabel: "awaiting delivery",
+      },
+      { to: "/staff/suppliers", label: "Suppliers", icon: "truck", permission: "suppliers.manage" },
+    ],
+  },
+  {
     label: "Customers",
     sections: [{ to: "/staff/signups", label: "Opening list", icon: "list", permission: "signups.view" }],
   },
