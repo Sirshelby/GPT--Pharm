@@ -133,6 +133,16 @@ export default async function inventoryChecks({ db, as, check, denied, ADMIN }) 
   check("batch recalls go in the activity log", r.rows?.[0]?.new_values?.status === "recalled", r);
   r = await as("authenticated", OFFICER, "delete from public.products where id = $1", [ors]);
   check("a product with stock history can't be deleted (archive it instead)", ["23001", "23503"].includes(r.code), r);
+  console.log("\nStock alerts");
+  r = await as("authenticated", TILL, "select kind, batch_number from public.stock_alerts where product_id = $1 order by kind, batch_number", [ors]);
+  check("flags the product as out of stock and the expired batch still on the shelf",
+    JSON.stringify(r.rows) === JSON.stringify([{ kind: "expired", batch_number: "OLD" }, { kind: "out_of_stock", batch_number: null }]), r);
+  await as("authenticated", OFFICER, "select public.receive_stock($1, 'L1', $2, 4)", [ors, day(400)]);
+  await as("authenticated", OFFICER, "update public.products set reorder_level = 5 where id = $1", [ors]);
+  r = await as("authenticated", TILL, "select kind from public.stock_alerts where product_id = $1 and batch_id is null", [ors]);
+  check("4 left against a reorder level of 5 shows as low stock", r.rows?.[0]?.kind === "low_stock", r);
+  r = await as("anon", null, "select * from public.stock_alerts");
+  check("visitors can't see stock alerts", denied(r) || r.rows?.length === 0, r);
   r = await as("anon", null, "select * from public.stock_batches");
   check("visitors can't see stock", denied(r), r);
 }
