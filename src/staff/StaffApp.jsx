@@ -13,6 +13,9 @@ import ProductsList from "./ProductsList.jsx";
 import ProductEditor from "./ProductEditor.jsx";
 import InventoryPage from "./InventoryPage.jsx";
 import StockDetail from "./StockDetail.jsx";
+import SuppliersPage from "./SuppliersPage.jsx";
+import PurchaseOrdersPage from "./PurchaseOrdersPage.jsx";
+import PurchaseOrderDetail from "./PurchaseOrderDetail.jsx";
 import TeamPage from "./TeamPage.jsx";
 import ActivityPage from "./ActivityPage.jsx";
 import AccountPage from "./AccountPage.jsx";
@@ -43,6 +46,9 @@ export default function StaffApp() {
           <Route path="products/:id" element={<Allowed permission="products.manage"><ProductEditor /></Allowed>} />
           <Route path="inventory" element={<Allowed permission={STOCK_PERMISSIONS}><InventoryPage /></Allowed>} />
           <Route path="inventory/:id" element={<Allowed permission={STOCK_PERMISSIONS}><StockDetail /></Allowed>} />
+          <Route path="suppliers" element={<Allowed permission="suppliers.manage"><SuppliersPage /></Allowed>} />
+          <Route path="purchase-orders" element={<Allowed permission={ORDER_PERMISSIONS}><PurchaseOrdersPage /></Allowed>} />
+          <Route path="purchase-orders/:id" element={<Allowed permission={ORDER_PERMISSIONS}><PurchaseOrderDetail /></Allowed>} />
           <Route path="team" element={<Allowed permission="staff.manage"><TeamPage /></Allowed>} />
           <Route path="activity" element={<Allowed permission="audit.view"><ActivityPage /></Allowed>} />
           <Route path="account" element={<AccountPage />} />
@@ -54,6 +60,7 @@ export default function StaffApp() {
 }
 
 const STOCK_PERMISSIONS = ["inventory.receive", "inventory.adjust", "products.manage"];
+const ORDER_PERMISSIONS = ["purchasing.manage", "inventory.receive"];
 
 function Home() {
   const { can } = useStaff();
