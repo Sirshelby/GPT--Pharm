@@ -42,8 +42,8 @@ Log in at `/staff` with an account an admin has invited (see [supabase/README.md
 - **Prescriptions:** see new requests, open the uploaded prescription, call or WhatsApp the customer, move each request through *New → Being checked → Ready → Out for delivery → Completed*, and add notes. Every status change is recorded with who made it.
 - **Messages:** read contact-form messages, reply by email and mark them handled.
 - **Opening list:** see everyone who signed up and download the list as a spreadsheet.
-- **Products:** add products with photos and prices, switch stock and visibility on and off, and manage categories.
-
+- **Products:** add products with photos and prices, record medicine details (generic name, strength, form, NAFDAC number, classification), switch visibility on and off, archive things you no longer stock, and manage categories.
+- **Stock:** receive deliveries by batch number and expiry date, count what's already on the shelf, correct counts, put a batch on hold or recall it, and see every movement. The stock page lists what's out, running low, expiring within 90 days or expired. Once a product has stock recorded, its "in stock" label on the website follows the count.
 - **Team** (admins): invite staff, change roles, switch access off, and choose what each role can do.
 - **Activity log** (admins and managers): who changed what and when, recorded by the database.
 - **Login and security** (everyone): turn on two-factor login with an authenticator app.

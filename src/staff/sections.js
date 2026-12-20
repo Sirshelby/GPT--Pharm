@@ -1,5 +1,6 @@
 // The dashboard's sections, grouped as they appear in the sidebar. Each one
-// shows only to people whose role has the permission next to it.
+// shows only to people whose role has the permission next to it (or any of
+// them, when there's a list).
 
 export const SECTION_GROUPS = [
   {
@@ -11,7 +12,17 @@ export const SECTION_GROUPS = [
   },
   {
     label: "Catalogue",
-    sections: [{ to: "/staff/products", label: "Products", icon: "box", permission: "products.manage" }],
+    sections: [
+      { to: "/staff/products", label: "Products", icon: "box", permission: "products.manage" },
+      {
+        to: "/staff/inventory",
+        label: "Stock",
+        icon: "layers",
+        permission: ["inventory.receive", "inventory.adjust", "products.manage"],
+        countKey: "stock",
+        countLabel: "need attention",
+      },
+    ],
   },
   {
     label: "Customers",
@@ -29,11 +40,15 @@ export const SECTION_GROUPS = [
 export function sectionsFor(can) {
   return SECTION_GROUPS.map((group) => ({
     ...group,
-    sections: group.sections.filter((section) => can(section.permission)),
+    sections: group.sections.filter((section) => canAny(can, section.permission)),
   })).filter((group) => group.sections.length > 0);
 }
 
 // Where to send someone who opens /staff: the first section they can use.
 export function homeFor(can) {
   return sectionsFor(can)[0]?.sections[0]?.to ?? "/staff/account";
+}
+
+export function canAny(can, permission) {
+  return [permission].flat().some((code) => can(code));
 }

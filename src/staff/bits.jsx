@@ -8,7 +8,7 @@ export function StatusBadge({ status, label }) {
 
 // Deleting is permanent, so it takes two clicks: the first one asks.
 // (A browser confirm() box would do, but it blocks the whole page.)
-export function ConfirmButton({ children, confirmLabel = "Yes, delete it", onConfirm, disabled }) {
+export function ConfirmButton({ children, confirmLabel = "Yes, delete it", busyLabel = "Deleting…", onConfirm, disabled }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +37,7 @@ export function ConfirmButton({ children, confirmLabel = "Yes, delete it", onCon
           }
         }}
       >
-        {busy ? "Deleting…" : confirmLabel}
+        {busy ? busyLabel : confirmLabel}
       </button>
       <button type="button" className="staff-btn" onClick={() => setAsking(false)} disabled={busy}>
         Keep it

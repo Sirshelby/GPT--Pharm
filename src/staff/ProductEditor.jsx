@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 
 import { supabase } from "../lib/supabase.js";
 import { ConfirmButton, LoadError } from "./bits.jsx";
+import { CLASSIFICATIONS, DOSAGE_FORMS } from "./inventory.js";
 import { slugify } from "./slugify.js";
 
 const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -14,11 +15,32 @@ const BLANK = {
   pack_size: "",
   description: "",
   price: "",
-  requires_prescription: false,
+  classification: "otc",
   in_stock: true,
   is_published: false,
+  is_archived: false,
   image_path: null,
+  generic_name: "",
+  brand_name: "",
+  active_ingredient: "",
+  strength: "",
+  dosage_form: "",
+  manufacturer: "",
+  nafdac_number: "",
+  storage_conditions: "",
+  safety_notes: "",
+  sku: "",
+  barcode: "",
+  reorder_level: "0",
 };
+
+// Optional text fields: blank in the form, null in the database
+const TEXT_FIELDS = [
+  "generic_name", "brand_name", "active_ingredient", "strength", "dosage_form", "manufacturer",
+  "nafdac_number", "storage_conditions", "safety_notes", "sku", "barcode",
+];
+
+const isPrescriptionOnly = (classification) => classification === "pom" || classification === "controlled";
 
 const imageUrl = (path) =>
   path ? `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/product-images/${encodeURI(path)}` : null;
@@ -36,6 +58,8 @@ export default function ProductEditor() {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");
+  // Once stock is counted in batches, the in-stock switch follows the count
+  const [tracked, setTracked] = useState(false);
 
   useEffect(() => {
     supabase
@@ -63,11 +87,19 @@ export default function ProductEditor() {
           pack_size: data.pack_size ?? "",
           description: data.description ?? "",
           price: data.price ?? "",
+          reorder_level: String(data.reorder_level ?? 0),
+          ...Object.fromEntries(TEXT_FIELDS.map((field) => [field, data[field] ?? ""])),
         };
         setProduct(loaded);
         setOriginal(loaded);
         setLoadState("ready");
       });
+    supabase
+      .from("product_stock")
+      .select("is_tracked")
+      .eq("product_id", id)
+      .maybeSingle()
+      .then(({ data }) => setTracked(Boolean(data?.is_tracked)));
   }, [id, isNew]);
 
   useEffect(() => {
@@ -84,8 +116,9 @@ export default function ProductEditor() {
   const set = (name, value) => {
     setProduct((current) => {
       const next = { ...current, [name]: value };
-      // Prescription-only medicines can't go on the website
-      if (name === "requires_prescription" && value) next.is_published = false;
+      // Prescription-only medicines can't go on the website, nor can archived products
+      if (name === "classification" && isPrescriptionOnly(value)) next.is_published = false;
+      if (name === "is_archived" && value) next.is_published = false;
       return next;
     });
     setErrors((current) => ({ ...current, [name]: undefined }));
@@ -117,6 +150,10 @@ export default function ProductEditor() {
       problems.price = "Enter a price in naira, or leave it empty.";
     if (product.description.length > 2000) problems.description = "Keep this under 2,000 characters.";
     if (product.pack_size.length > 60) problems.pack_size = "Keep this under 60 characters.";
+    const barcode = product.barcode.trim();
+    if (barcode && !/^([0-9]{8}|[0-9]{12,14})$/.test(barcode))
+      problems.barcode = "A barcode is 8, 12, 13 or 14 digits. Scan it or leave it empty.";
+    if (!/^\d+$/.test(product.reorder_level)) problems.reorder_level = "Enter a whole number, or 0 for no warning.";
     setErrors(problems);
     return Object.keys(problems).length === 0;
   }
@@ -133,10 +170,13 @@ export default function ProductEditor() {
       pack_size: product.pack_size.trim() || null,
       description: product.description.trim() || null,
       price: product.price === "" ? null : Number(product.price),
-      requires_prescription: product.requires_prescription,
-      in_stock: product.in_stock,
-      is_published: product.requires_prescription ? false : product.is_published,
+      classification: product.classification,
+      is_archived: product.is_archived,
+      is_published: isPrescriptionOnly(product.classification) || product.is_archived ? false : product.is_published,
+      reorder_level: Number(product.reorder_level),
+      ...Object.fromEntries(TEXT_FIELDS.map((field) => [field, product[field].trim() || null])),
     };
+    if (!tracked) row.in_stock = product.in_stock;
 
     try {
       if (image) {
@@ -174,7 +214,11 @@ export default function ProductEditor() {
       navigate("/staff/products", { replace: true, state: { saved: savedId } });
     } catch (error) {
       console.error(error);
-      setProblem("Couldn't save the product. Check your connection and try again.");
+      setProblem(
+        error.code === "23505"
+          ? "Another product already has that barcode or SKU."
+          : "Couldn't save the product. Check your connection and try again."
+      );
       setSaving(false);
     }
   }
@@ -182,7 +226,11 @@ export default function ProductEditor() {
   async function remove() {
     const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) {
-      setProblem("Couldn't delete it. Try again.");
+      setProblem(
+        error.code === "23001" || error.code === "23503"
+          ? "This product has stock history, so it can't be deleted. Archive it instead."
+          : "Couldn't delete it. Try again."
+      );
       return;
     }
     if (original?.image_path) await supabase.storage.from("product-images").remove([original.image_path]);
@@ -250,6 +298,71 @@ export default function ProductEditor() {
               />
             </Field>
           </section>
+
+          <section className="panel staff-form">
+            <h2>Medicine details</h2>
+            <p className="staff-muted">Leave these empty for things that aren't medicines.</p>
+            <div className="staff-form__row">
+              <Field label="Generic name">
+                <input value={product.generic_name} maxLength={120} onChange={(e) => set("generic_name", e.target.value)} />
+              </Field>
+              <Field label="Brand name">
+                <input value={product.brand_name} maxLength={120} onChange={(e) => set("brand_name", e.target.value)} />
+              </Field>
+            </div>
+            <Field label="Active ingredients" hint="e.g. Amoxicillin trihydrate">
+              <input value={product.active_ingredient} maxLength={200} onChange={(e) => set("active_ingredient", e.target.value)} />
+            </Field>
+            <div className="staff-form__row">
+              <Field label="Strength" hint="e.g. 500mg or 5mg/5ml">
+                <input value={product.strength} maxLength={60} onChange={(e) => set("strength", e.target.value)} />
+              </Field>
+              <Field label="Form">
+                <select value={product.dosage_form} onChange={(e) => set("dosage_form", e.target.value)}>
+                  <option value="">Not set</option>
+                  {DOSAGE_FORMS.map((form) => (
+                    <option key={form} value={form}>
+                      {form.charAt(0).toUpperCase() + form.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <div className="staff-form__row">
+              <Field label="Manufacturer">
+                <input value={product.manufacturer} maxLength={120} onChange={(e) => set("manufacturer", e.target.value)} />
+              </Field>
+              <Field label="NAFDAC number" hint="e.g. A4-1234">
+                <input value={product.nafdac_number} maxLength={30} onChange={(e) => set("nafdac_number", e.target.value)} />
+              </Field>
+            </div>
+            <Field label="Storage" hint="e.g. Store below 25°C, or Refrigerate at 2–8°C">
+              <input value={product.storage_conditions} maxLength={300} onChange={(e) => set("storage_conditions", e.target.value)} />
+            </Field>
+            <Field label="Safety notes" hint="Contraindications and warnings, for staff. Not shown on the website.">
+              <textarea rows={3} maxLength={2000} value={product.safety_notes} onChange={(e) => set("safety_notes", e.target.value)} />
+            </Field>
+          </section>
+
+          <section className="panel staff-form">
+            <h2>Stock control</h2>
+            <div className="staff-form__row">
+              <Field label="Barcode" hint="Scan the pack, or type the digits" error={errors.barcode}>
+                <input inputMode="numeric" value={product.barcode} maxLength={14} onChange={(e) => set("barcode", e.target.value.replace(/\D/g, ""))} />
+              </Field>
+              <Field label="SKU" hint="Your own code, if you use one">
+                <input value={product.sku} maxLength={40} onChange={(e) => set("sku", e.target.value)} />
+              </Field>
+            </div>
+            <Field label="Reorder level" hint="Flag as low stock at or below this many units" error={errors.reorder_level}>
+              <input inputMode="numeric" value={product.reorder_level} onChange={(e) => set("reorder_level", e.target.value.replace(/\D/g, ""))} />
+            </Field>
+            {!isNew && (
+              <Link to={`/staff/inventory/${id}`} className="staff-link">
+                See batches and stock history →
+              </Link>
+            )}
+          </section>
         </div>
 
         <aside className="detail__side">
@@ -280,20 +393,32 @@ export default function ProductEditor() {
 
           <section className="panel staff-form">
             <h2>Availability</h2>
-            <Check checked={product.in_stock} onChange={(v) => set("in_stock", v)}>
+            <Field label="Classification">
+              <select value={product.classification} onChange={(e) => set("classification", e.target.value)}>
+                {CLASSIFICATIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Check checked={product.in_stock} disabled={tracked} onChange={(v) => set("in_stock", v)}>
               In stock
             </Check>
-            <Check checked={product.requires_prescription} onChange={(v) => set("requires_prescription", v)}>
-              Prescription-only medicine
-            </Check>
+            {tracked && <p className="staff-muted">Set automatically from the stock count.</p>}
             <Check
               checked={product.is_published}
-              disabled={product.requires_prescription}
+              disabled={isPrescriptionOnly(product.classification) || product.is_archived}
               onChange={(v) => set("is_published", v)}
             >
               Show on the website
             </Check>
-            {product.requires_prescription && (
+            {!isNew && (
+              <Check checked={product.is_archived} onChange={(v) => set("is_archived", v)}>
+                Archived (no longer stocked)
+              </Check>
+            )}
+            {isPrescriptionOnly(product.classification) && (
               <p className="staff-muted">
                 Nigerian rules don't allow prescription-only medicines to be advertised to the public, so these
                 stay off the website. Customers can still order them through the prescriptions page.
@@ -318,7 +443,10 @@ export default function ProductEditor() {
           {!isNew && (
             <section className="panel panel--danger">
               <h2>Delete</h2>
-              <p className="staff-muted">To hide it for a while, switch off “Show on the website” instead.</p>
+              <p className="staff-muted">
+                To hide it for a while, switch off “Show on the website”. If you've stopped stocking it, archive it: products
+                with stock history can't be deleted.
+              </p>
               <ConfirmButton onConfirm={remove}>Delete this product</ConfirmButton>
             </section>
           )}

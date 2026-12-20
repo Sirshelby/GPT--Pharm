@@ -33,7 +33,12 @@
 /* Carry the sidebar's white down past its sticky panel on long pages */
 @media (min-width: 900px) {
   .portal {
-    background: linear-gradient(to right, var(--paper) var(--nav-width), var(--mist) var(--nav-width));
+    background: linear-gradient(
+      to right,
+      var(--paper) calc(var(--nav-width) - 1px),
+      var(--line) calc(var(--nav-width) - 1px) var(--nav-width),
+      var(--mist) var(--nav-width)
+    );
   }
 }
 
@@ -779,6 +784,7 @@
 
 .staff-form__row {
   display: grid;
+  align-items: end;
   gap: 1rem;
 }
 
@@ -1335,4 +1341,158 @@ body:has(.staff) {
 
 .panel > .staff-muted {
   margin-bottom: 1rem;
+}
+
+/* Stock */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.stat-tile {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+
+.stat-tile__value {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1;
+  color: var(--pine);
+}
+
+.stat-tile__label {
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+.stat-tile--out_of_stock,
+.stat-tile--expired {
+  border-left: 4px solid var(--error);
+}
+
+.stat-tile--low_stock,
+.stat-tile--expiring {
+  border-left: 4px solid #e8a33d;
+}
+
+.batch-status {
+  text-transform: capitalize;
+}
+
+.stock-state,
+.batch-status {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  background: var(--mist);
+  color: var(--pine-soft);
+}
+
+.stock-state--ok,
+.batch-status--active {
+  background: var(--teal-mint);
+  color: var(--teal-deep);
+}
+
+.stock-state--low,
+.batch-status--quarantined {
+  background: #fdf0d8;
+  color: #7a4d06;
+}
+
+.stock-state--out,
+.batch-status--recalled {
+  background: #fde6e3;
+  color: var(--error);
+}
+
+.stock-warning {
+  font-weight: 600;
+  color: #7a4d06;
+}
+
+.stock-danger {
+  font-weight: 600;
+  color: var(--error);
+}
+
+.stock-in {
+  color: var(--teal-deep);
+}
+
+.stock-out {
+  color: var(--error);
+}
+
+.batch-number {
+  font-family: var(--font-label);
+  font-size: var(--step--1);
+}
+
+.batch-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.375rem;
+}
+
+.staff-main > .panel + .stat-tiles,
+.staff-main > .stat-tiles + .panel {
+  margin-top: 1rem;
+}
+
+.activity--flat {
+  border: 0;
+  border-radius: 0;
+}
+
+.activity--flat .activity__entry {
+  padding-inline: 0;
+}
+
+/* Radio groups in forms */
+.staff-choice {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--step--1);
+}
+
+.staff-choice legend {
+  margin-bottom: 0.375rem;
+  font-weight: 600;
+}
+
+.staff-choice label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.staff-choice input {
+  accent-color: var(--teal-deep);
+}
+
+.filter-tabs__count {
+  margin-left: 0.375rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-pill);
+  background: rgb(15 43 41 / 0.08);
+  font-size: 0.75rem;
 }

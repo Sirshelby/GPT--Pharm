@@ -9,21 +9,29 @@ import CategoryManager from "./CategoryManager.jsx";
 export default function ProductsList() {
   const [state, setState] = useState({ status: "loading", products: [], categories: [] });
   const [search, setSearch] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
   const [problem, setProblem] = useState("");
 
   const load = useCallback(async () => {
-    const [products, categories] = await Promise.all([
+    const [products, categories, stock] = await Promise.all([
       supabase
         .from("products")
-        .select("id, slug, name, price, in_stock, is_published, requires_prescription, category_id, updated_at")
+        .select("id, slug, name, price, in_stock, is_published, is_archived, requires_prescription, category_id, updated_at")
         .order("name"),
       supabase.from("product_categories").select("id, slug, name, sort_order").order("sort_order").order("name"),
+      supabase.from("product_stock").select("product_id, available, is_tracked"),
     ]);
-    if (products.error || categories.error) {
-      console.error(products.error ?? categories.error);
+    const failed = products.error ?? categories.error ?? stock.error;
+    if (failed) {
+      console.error(failed);
       setState((current) => ({ ...current, status: "failed" }));
     } else {
-      setState({ status: "ready", products: products.data, categories: categories.data });
+      const stockById = new Map(stock.data.map((row) => [row.product_id, row]));
+      setState({
+        status: "ready",
+        products: products.data.map((product) => ({ ...product, stock: stockById.get(product.id) })),
+        categories: categories.data,
+      });
     }
   }, []);
 
@@ -44,11 +52,14 @@ export default function ProductsList() {
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return q ? state.products.filter((p) => p.name.toLowerCase().includes(q)) : state.products;
-  }, [state.products, search]);
+    return state.products.filter(
+      (p) => (showArchived || !p.is_archived) && (!q || p.name.toLowerCase().includes(q))
+    );
+  }, [state.products, search, showArchived]);
 
   const categoryName = (id) => state.categories.find((c) => c.id === id)?.name ?? "No category";
   const live = state.products.filter((p) => p.is_published).length;
+  const current = state.products.filter((p) => !p.is_archived).length;
 
   return (
     <>
@@ -60,7 +71,7 @@ export default function ProductsList() {
       </div>
       {state.status === "ready" && (
         <p className="staff-muted staff-intro">
-          {live} of {state.products.length} showing on the website. Only products marked "On website" appear on
+          {live} of {current} showing on the website. Only products marked "On website" appear on
           the Products page.
         </p>
       )}
@@ -78,6 +89,10 @@ export default function ProductsList() {
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
+        <label className="staff-check">
+          <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
+          Show archived
+        </label>
       </div>
 
       {problem && (
@@ -114,14 +129,24 @@ export default function ProductsList() {
                     <span className="staff-table__sub">
                       {categoryName(p.category_id)}
                       {p.requires_prescription && " · Prescription only"}
+                      {p.is_archived && " · Archived"}
                     </span>
                   </td>
                   <td data-label="Price">{formatPrice(p.price) ?? <span className="staff-muted">Ask for price</span>}</td>
                   <td data-label="In stock">
-                    <Switch checked={p.in_stock} label={`${p.name} in stock`} onChange={() => toggle(p, "in_stock")} />
+                    {p.stock?.is_tracked ? (
+                      // Counted stock decides this; link to the batches instead of a switch
+                      <Link to={`/staff/inventory/${p.id}`} className="staff-link">
+                        {p.stock.available > 0 ? `${p.stock.available} in stock` : "Out of stock"}
+                      </Link>
+                    ) : (
+                      <Switch checked={p.in_stock} label={`${p.name} in stock`} onChange={() => toggle(p, "in_stock")} />
+                    )}
                   </td>
                   <td data-label="On website">
-                    {p.requires_prescription ? (
+                    {p.is_archived ? (
+                      <span className="staff-muted">Archived</span>
+                    ) : p.requires_prescription ? (
                       <span className="staff-muted" title="Prescription-only medicines can't be advertised to the public">
                         Not allowed
                       </span>

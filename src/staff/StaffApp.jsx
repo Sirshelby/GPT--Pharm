@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 
 import { StaffSessionProvider, useStaff } from "./session.jsx";
-import { homeFor } from "./sections.js";
+import { canAny, homeFor } from "./sections.js";
 import StaffLayout from "./StaffLayout.jsx";
 import LoginPage from "./LoginPage.jsx";
 import SetPasswordPage from "./SetPasswordPage.jsx";
@@ -11,6 +11,8 @@ import EnquiriesList from "./EnquiriesList.jsx";
 import SignupsList from "./SignupsList.jsx";
 import ProductsList from "./ProductsList.jsx";
 import ProductEditor from "./ProductEditor.jsx";
+import InventoryPage from "./InventoryPage.jsx";
+import StockDetail from "./StockDetail.jsx";
 import TeamPage from "./TeamPage.jsx";
 import ActivityPage from "./ActivityPage.jsx";
 import AccountPage from "./AccountPage.jsx";
@@ -39,6 +41,8 @@ export default function StaffApp() {
           <Route path="products" element={<Allowed permission="products.manage"><ProductsList /></Allowed>} />
           <Route path="products/new" element={<Allowed permission="products.manage"><ProductEditor /></Allowed>} />
           <Route path="products/:id" element={<Allowed permission="products.manage"><ProductEditor /></Allowed>} />
+          <Route path="inventory" element={<Allowed permission={STOCK_PERMISSIONS}><InventoryPage /></Allowed>} />
+          <Route path="inventory/:id" element={<Allowed permission={STOCK_PERMISSIONS}><StockDetail /></Allowed>} />
           <Route path="team" element={<Allowed permission="staff.manage"><TeamPage /></Allowed>} />
           <Route path="activity" element={<Allowed permission="audit.view"><ActivityPage /></Allowed>} />
           <Route path="account" element={<AccountPage />} />
@@ -49,6 +53,8 @@ export default function StaffApp() {
   );
 }
 
+const STOCK_PERMISSIONS = ["inventory.receive", "inventory.adjust", "products.manage"];
+
 function Home() {
   const { can } = useStaff();
   return <Navigate to={homeFor(can)} replace />;
@@ -58,5 +64,5 @@ function Home() {
 // their own starting page instead of seeing an empty screen.
 function Allowed({ permission, children }) {
   const { can } = useStaff();
-  return can(permission) ? children : <Home />;
+  return canAny(can, permission) ? children : <Home />;
 }

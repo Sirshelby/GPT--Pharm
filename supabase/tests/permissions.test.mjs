@@ -220,7 +220,10 @@ check("can delete a request (and its history goes with it)", r.affected === 1, r
 r = await as("authenticated", ADMIN, "select count(*)::int as n from public.prescription_request_events e where not exists (select 1 from public.prescription_requests p where p.id=e.request_id)");
 check("no orphaned history left behind", r.rows?.[0]?.n === 0, r);
 
-await import("./roles.checks.mjs").then((m) => m.default({ db, as, check, denied, ADMIN, STAFF, RANDO }));
+const context = { db, as, check, denied, ADMIN, STAFF, RANDO };
+for (const file of ["./roles.checks.mjs", "./inventory.checks.mjs"]) {
+  await (await import(file)).default(context);
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

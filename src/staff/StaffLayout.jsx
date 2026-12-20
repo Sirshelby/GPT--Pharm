@@ -25,15 +25,21 @@ export default function StaffLayout() {
   const canSeeEnquiries = member ? can("enquiries.view") : false;
 
   const refreshCounts = useCallback(async () => {
-    const [prescriptions, enquiries] = await Promise.all([
+    const [prescriptions, enquiries, stock] = await Promise.all([
       canSeePrescriptions
         ? supabase.from("prescription_requests").select("id", { count: "exact", head: true }).eq("status", "received")
         : { count: 0 },
       canSeeEnquiries
         ? supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new")
         : { count: 0 },
+      // Every staff member can see stock; the menu only shows it to those who manage it
+      supabase.from("stock_alerts").select("product_id", { count: "exact", head: true }).in("kind", ["out_of_stock", "low_stock", "expired"]),
     ]);
-    setCounts({ prescriptions: prescriptions.count ?? 0, enquiries: enquiries.count ?? 0 });
+    setCounts({
+      prescriptions: prescriptions.count ?? 0,
+      enquiries: enquiries.count ?? 0,
+      stock: stock.count ?? 0,
+    });
   }, [canSeePrescriptions, canSeeEnquiries]);
 
   useEffect(() => {
@@ -109,7 +115,7 @@ export default function StaffLayout() {
                     <StaffIcon name={section.icon} />
                     <span className="portal-nav__label">{section.label}</span>
                     {section.countKey && counts[section.countKey] > 0 && (
-                      <span className="portal-nav__count" aria-label={`${counts[section.countKey]} new`}>
+                      <span className="portal-nav__count" aria-label={`${counts[section.countKey]} ${section.countLabel ?? "new"}`}>
                         {counts[section.countKey]}
                       </span>
                     )}
