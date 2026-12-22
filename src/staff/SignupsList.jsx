@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase.js";
 import { useStaff } from "./session.jsx";
 import { ConfirmButton, Empty, LoadError } from "./bits.jsx";
 import { formatDate } from "./format.js";
+import { downloadCsv } from "./csv.js";
 
 export default function SignupsList() {
   const { can } = useStaff();
@@ -74,7 +75,13 @@ export default function SignupsList() {
           type="button"
           className="staff-btn staff-btn--primary"
           disabled={!state.rows.length}
-          onClick={() => downloadCsv(state.rows)}
+          onClick={() =>
+            downloadCsv(`opening-list-${new Date().toISOString().slice(0, 10)}.csv`, state.rows, [
+              { label: "Name", value: (r) => r.full_name },
+              { label: "Email", value: (r) => r.email },
+              { label: "Signed up", value: (r) => r.created_at.slice(0, 10) },
+            ])
+          }
         >
           Download as spreadsheet (CSV)
         </button>
@@ -124,27 +131,4 @@ export default function SignupsList() {
       )}
     </>
   );
-}
-
-// Builds the file in the browser, so the list never leaves the dashboard
-// except to the person who clicked the button.
-function downloadCsv(rows) {
-  // A leading = + - or @ would make Excel treat a name as a formula, which is
-  // a known way to sneak commands into a spreadsheet. A leading ' stops that.
-  const escape = (value) => {
-    const text = String(value).replace(/^([=+\-@\t\r])/, "'$1");
-    return `"${text.replace(/"/g, '""')}"`;
-  };
-  const lines = [
-    ["Name", "Email", "Signed up"].join(","),
-    ...rows.map((r) => [r.full_name, r.email, r.created_at.slice(0, 10)].map(escape).join(",")),
-  ];
-  // The byte-order mark makes Excel read names with accents correctly
-  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `opening-list-${new Date().toISOString().slice(0, 10)}.csv`;
-  link.click();
-  URL.revokeObjectURL(url);
 }
