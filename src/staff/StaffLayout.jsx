@@ -23,9 +23,10 @@ export default function StaffLayout() {
 
   const canSeePrescriptions = member ? can("prescriptions.view") : false;
   const canSeeEnquiries = member ? can("enquiries.view") : false;
+  const canSeeOrders = member ? can("purchasing.manage") || can("inventory.receive") : false;
 
   const refreshCounts = useCallback(async () => {
-    const [prescriptions, enquiries, stock] = await Promise.all([
+    const [prescriptions, enquiries, stock, orders] = await Promise.all([
       canSeePrescriptions
         ? supabase.from("prescription_requests").select("id", { count: "exact", head: true }).eq("status", "received")
         : { count: 0 },
@@ -34,13 +35,17 @@ export default function StaffLayout() {
         : { count: 0 },
       // Every staff member can see stock; the menu only shows it to those who manage it
       supabase.from("stock_alerts").select("product_id", { count: "exact", head: true }).in("kind", ["out_of_stock", "low_stock", "expired"]),
+      canSeeOrders
+        ? supabase.from("purchase_orders").select("id", { count: "exact", head: true }).in("status", ["ordered", "part_received"])
+        : { count: 0 },
     ]);
     setCounts({
       prescriptions: prescriptions.count ?? 0,
       enquiries: enquiries.count ?? 0,
       stock: stock.count ?? 0,
+      orders: orders.count ?? 0,
     });
-  }, [canSeePrescriptions, canSeeEnquiries]);
+  }, [canSeePrescriptions, canSeeEnquiries, canSeeOrders]);
 
   useEffect(() => {
     if (!member) return;
