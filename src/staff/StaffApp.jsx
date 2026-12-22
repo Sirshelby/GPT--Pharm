@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 
 import { StaffSessionProvider, useStaff } from "./session.jsx";
-import { canAny, homeFor } from "./sections.js";
+import { canAny, homeFor, SALES_PERMISSIONS } from "./sections.js";
 import StaffLayout from "./StaffLayout.jsx";
 import LoginPage from "./LoginPage.jsx";
 import SetPasswordPage from "./SetPasswordPage.jsx";
@@ -16,6 +16,9 @@ import StockDetail from "./StockDetail.jsx";
 import SuppliersPage from "./SuppliersPage.jsx";
 import PurchaseOrdersPage from "./PurchaseOrdersPage.jsx";
 import PurchaseOrderDetail from "./PurchaseOrderDetail.jsx";
+import TillPage from "./TillPage.jsx";
+import SalesPage from "./SalesPage.jsx";
+import SaleDetail from "./SaleDetail.jsx";
 import TeamPage from "./TeamPage.jsx";
 import ActivityPage from "./ActivityPage.jsx";
 import AccountPage from "./AccountPage.jsx";
@@ -49,6 +52,9 @@ export default function StaffApp() {
           <Route path="suppliers" element={<Allowed permission="suppliers.manage"><SuppliersPage /></Allowed>} />
           <Route path="purchase-orders" element={<Allowed permission={ORDER_PERMISSIONS}><PurchaseOrdersPage /></Allowed>} />
           <Route path="purchase-orders/:id" element={<Allowed permission={ORDER_PERMISSIONS}><PurchaseOrderDetail /></Allowed>} />
+          <Route path="till" element={<Allowed permission="sales.create"><TillPage /></Allowed>} />
+          <Route path="sales" element={<Allowed permission={SALES_PERMISSIONS}><SalesPage /></Allowed>} />
+          <Route path="sales/:id" element={<Allowed permission={SALES_PERMISSIONS}><SaleDetail /></Allowed>} />
           <Route path="team" element={<Allowed permission="staff.manage"><TeamPage /></Allowed>} />
           <Route path="activity" element={<Allowed permission="audit.view"><ActivityPage /></Allowed>} />
           <Route path="account" element={<AccountPage />} />
