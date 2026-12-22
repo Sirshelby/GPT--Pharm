@@ -1621,6 +1621,341 @@ body:has(.staff) {
   }
 }
 
+.staff-choice--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.staff-choice--inline legend {
+  width: 100%;
+}
+
+/* The till: search on the left, basket on the right */
+.till {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .till {
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 28rem);
+  }
+
+  .till__basket {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.till__search,
+.till__basket {
+  display: grid;
+  gap: 1rem;
+}
+
+.till__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+}
+
+.till__heading .staff-muted {
+  font-size: var(--step--1);
+  font-weight: 400;
+}
+
+.till__results {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.till__result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 1rem;
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.till__result:hover:not(:disabled),
+.till__result:focus-visible {
+  border-color: var(--teal);
+  background: var(--mist);
+}
+
+.till__result:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.till__result-name {
+  font-weight: 600;
+}
+
+.till__result-name small,
+.till__line-name small {
+  display: block;
+  font-weight: 400;
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+.till__result-price {
+  font-weight: 600;
+  text-align: right;
+}
+
+.till__result-note {
+  grid-column: 1 / -1;
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+.till__lines {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.till__line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.till__line-total {
+  min-width: 5.5rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.till__qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+}
+
+.till__qty input {
+  width: 3rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: center;
+  appearance: textfield;
+}
+
+.till__qty input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.till__qty-btn {
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--teal-deep);
+  font: inherit;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.till__qty-btn:hover {
+  background: var(--teal-mint);
+}
+
+.till__totals,
+.receipt__totals {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.till__totals div,
+.receipt__totals div,
+.receipt__meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.till__totals dd,
+.receipt__totals dd,
+.receipt__meta dd {
+  margin: 0;
+}
+
+.till__total {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  color: var(--pine);
+}
+
+.till__change {
+  align-self: end;
+  margin: 0 0 0.625rem;
+  font-weight: 700;
+}
+
+.till__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.till__pay {
+  flex: 1;
+  justify-content: center;
+}
+
+/* Receipts: narrow, plain and easy to read on thermal paper */
+.receipt {
+  display: grid;
+  gap: 0.875rem;
+  max-width: 22rem;
+  margin: 0 auto;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt__head {
+  display: grid;
+  gap: 0.125rem;
+  text-align: center;
+}
+
+.receipt__head strong {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 400;
+}
+
+.receipt__meta {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0.625rem 0;
+  border-block: 1px dashed var(--line);
+  font-size: var(--step--1);
+}
+
+.receipt__meta dt {
+  color: var(--pine-soft);
+}
+
+.receipt__items {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.receipt__items td {
+  padding: 0.25rem 0;
+  vertical-align: top;
+}
+
+.receipt__items td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.receipt__qty {
+  display: block;
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+.receipt__totals {
+  padding-top: 0.625rem;
+  border-top: 1px dashed var(--line);
+}
+
+.receipt__total {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.receipt__footer {
+  margin: 0;
+  font-size: var(--step--1);
+  text-align: center;
+  color: var(--pine-soft);
+}
+
+.sale-layout {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.sale-layout > .no-print {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 1000px) {
+  .sale-layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+
+.refund-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.refund-list li {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.refund-table input {
+  width: 5rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+.status--sale-completed {
+  background: var(--teal-mint);
+  color: var(--teal-deep);
+}
+
+.status--sale-part_refunded {
+  background: #fdf0d9;
+  color: #7a4b00;
+}
+
+.status--sale-refunded {
+  background: #f4e4e2;
+  color: #8a2a1f;
+}
+
+.settings-form {
+  max-width: 40rem;
+}
+
 .print-only {
   display: none;
 }
@@ -1631,6 +1966,7 @@ body:has(.staff) {
     display: block;
   }
 
+  html,
   body {
     background: #fff;
   }
@@ -1657,7 +1993,36 @@ body:has(.staff) {
     padding: 0;
   }
 
-  .order-layout {
+  .order-layout,
+  .sale-layout {
     display: block;
+  }
+
+  /* A receipt printed from the till's pop-up: just the receipt */
+  .modal {
+    position: absolute;
+    inset: 0 auto auto 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .modal::backdrop,
+  .modal__head {
+    display: none;
+  }
+
+  .receipt {
+    max-width: 72mm;
+    margin: 0;
+    font-size: 11pt;
+  }
+
+  .receipt__meta,
+  .receipt__totals {
+    border-color: #000;
   }
 }

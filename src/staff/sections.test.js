@@ -5,8 +5,10 @@ import { homeFor, sectionsFor } from "./sections.js";
 const canOnly = (...allowed) => (permission) => allowed.includes(permission);
 
 describe("sectionsFor", () => {
-  it("shows a cashier nothing they can't use", () => {
-    expect(sectionsFor(canOnly("sales.create"))).toEqual([]);
+  it("gives a cashier the till and their sales, and nothing else", () => {
+    const groups = sectionsFor(canOnly("sales.create", "customers.view"));
+    expect(groups.map((group) => group.label)).toEqual(["Sales"]);
+    expect(groups[0].sections.map((section) => section.label)).toEqual(["Till", "Sales"]);
   });
 
   it("drops empty groups and keeps the order", () => {
@@ -19,6 +21,10 @@ describe("sectionsFor", () => {
 describe("homeFor", () => {
   it("opens on prescriptions for pharmacy staff", () => {
     expect(homeFor(canOnly("prescriptions.view", "products.manage"))).toBe("/staff/prescriptions");
+  });
+
+  it("opens on the till for a cashier", () => {
+    expect(homeFor(canOnly("sales.create"))).toBe("/staff/till");
   });
 
   it("falls back to the account page when no section applies", () => {

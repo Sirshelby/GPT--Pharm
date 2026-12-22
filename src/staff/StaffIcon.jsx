@@ -29,6 +29,26 @@ const paths = {
       <circle cx="17.5" cy="18" r="1.75" />
     </>
   ),
+  till: (
+    <>
+      <path d="M4 10h16v10H4zM7 10V4h10v6" />
+      <path d="M8 14h2m4 0h2M8 17h8" />
+    </>
+  ),
+  receipt: (
+    <>
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+      <path d="M9 8h6M9 12h6M9 16h3" />
+    </>
+  ),
+  sliders: (
+    <>
+      <path d="M4 6h10m4 0h2M4 12h4m4 0h8M4 18h12m4 0h0" />
+      <circle cx="16" cy="6" r="2" />
+      <circle cx="10" cy="12" r="2" />
+      <circle cx="18" cy="18" r="2" />
+    </>
+  ),
   list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
   team: (
     <>

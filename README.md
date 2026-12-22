@@ -45,6 +45,9 @@ Log in at `/staff` with an account an admin has invited (see [supabase/README.md
 - **Products:** add products with photos and prices, record medicine details (generic name, strength, form, NAFDAC number, classification), switch visibility on and off, archive things you no longer stock, and manage categories.
 - **Stock:** receive deliveries by batch number and expiry date, count what's already on the shelf, correct counts, put a batch on hold or recall it, and see every movement. The stock page lists what's out, running low, expiring within 90 days or expired. Once a product has stock recorded, its "in stock" label on the website follows the count.
 - **Purchase orders:** raise an order with a supplier, add everything that's running low in one click, print it, then receive each delivery batch by batch as it arrives. Orders that won't be completed can be cancelled (nothing arrived) or closed short (part arrived).
+- **Till:** scan a barcode or search by name, build up a basket, take cash (with change worked out), card or transfer, and print a receipt. Managers can give a discount with a reason. Stock comes off the batch that expires first. Prescription-only medicines can't be sold here, and pharmacy-only ones need a pharmacist logged in.
+- **Sales:** each day's sales with totals by cash, card and transfer for cashing up, receipt reprints, and refunds (managers only, with a reason). Returned items only go back into stock if whoever gives the refund ticks that the packs are sealed and fit to sell.
+- **Settings** (admins): the VAT rate and the line printed at the bottom of receipts. VAT only applies to products marked "VAT applies", since most medicines are exempt, and shelf prices include it.
 - **Suppliers:** keep contact details, PCN licence numbers, payment terms and usual delivery times for each wholesaler.
 - **Team** (admins): invite staff, change roles, switch access off, and choose what each role can do.
 - **Activity log** (admins and managers): who changed what and when, recorded by the database.
@@ -83,6 +86,7 @@ Before pointing the domain at the site:
 - [ ] Have a lawyer read the [privacy policy](src/pages/PrivacyPage.jsx) and [terms](src/pages/TermsPage.jsx). They're written for the Nigeria Data Protection Act 2023 but haven't been legally reviewed. Update the `UPDATED` date at the top of each file whenever the wording changes.
 - [ ] Confirm the claims on the page are true on day one: NAFDAC-registered suppliers only, a pharmacist on duty during all opening hours, delivery to the listed areas, and the health checks listed under services.
 - [ ] Check with the Pharmacy Council of Nigeria whether you need any approval to take prescription requests online before you switch the form on. The product catalogue is browse-and-ask only, with no online payment, and prescription-only medicines can never be published on it.
+- [ ] Confirm with your accountant whether you need to charge VAT, at what rate, and on which products, then set it under **Settings** and tick "VAT applies" on those products. It starts at 0%.
 - [ ] Set up the backend ([supabase/README.md](supabase/README.md)), invite your team, and add a few products.
 - [ ] Send a test prescription request and a test message through the live site, and check they reach the dashboard (and your inbox, if you set up email alerts).
 - [ ] Set the environment variables on your host (see below), including `VITE_SITE_URL`.
@@ -107,7 +111,7 @@ npm test
 This runs three sets of checks without needing a Supabase project:
 
 - **App** (`npm run test:app`): Vitest unit tests for the helpers in `src/`, next to the files they test (`*.test.js`).
-- **Database permissions** (`npm run test:db`): loads every migration into a temporary Postgres that mimics Supabase, then tries about a hundred things as a visitor, a random logged-in user and each staff role, including switched-off accounts, two-factor login and the activity log. Examples: can a visitor read prescriptions? Can staff change what a customer wrote? Can anyone publish a prescription-only medicine? Run it after any change in `supabase/migrations`.
+- **Database permissions** (`npm run test:db`): loads every migration into a temporary Postgres that mimics Supabase, then tries a few hundred things as a visitor, a random logged-in user and each staff role, including switched-off accounts, two-factor login, the activity log, stock, purchasing and the till. Examples: can a visitor read prescriptions? Can staff change what a customer wrote? Can anyone publish a prescription-only medicine? Run it after any change in `supabase/migrations`.
 - **Server functions** (`npm run test:functions`): checks that the notification emails never include names, phone numbers or medicines, and that staff invites are validated.
 
 ## Deploying

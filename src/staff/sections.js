@@ -2,12 +2,21 @@
 // shows only to people whose role has the permission next to it (or any of
 // them, when there's a list).
 
+export const SALES_PERMISSIONS = ["sales.create", "sales.refund", "reports.view"];
+
 export const SECTION_GROUPS = [
   {
     label: "Pharmacy",
     sections: [
       { to: "/staff/prescriptions", label: "Prescriptions", icon: "prescription", permission: "prescriptions.view", countKey: "prescriptions" },
       { to: "/staff/enquiries", label: "Messages", icon: "chat", permission: "enquiries.view", countKey: "enquiries" },
+    ],
+  },
+  {
+    label: "Sales",
+    sections: [
+      { to: "/staff/till", label: "Till", icon: "till", permission: "sales.create" },
+      { to: "/staff/sales", label: "Sales", icon: "receipt", permission: SALES_PERMISSIONS },
     ],
   },
   {
@@ -47,6 +56,7 @@ export const SECTION_GROUPS = [
     sections: [
       { to: "/staff/team", label: "Team", icon: "team", permission: "staff.manage" },
       { to: "/staff/activity", label: "Activity log", icon: "activity", permission: "audit.view" },
+      { to: "/staff/settings", label: "Settings", icon: "sliders", permission: "settings.manage" },
     ],
   },
 ];
