@@ -27,6 +27,10 @@ describe("homeFor", () => {
     expect(homeFor(canOnly("sales.create"))).toBe("/staff/till");
   });
 
+  it("opens on the overview for anyone who sees reports", () => {
+    expect(homeFor(canOnly("reports.view", "sales.create", "prescriptions.view"))).toBe("/staff/overview");
+  });
+
   it("falls back to the account page when no section applies", () => {
     expect(homeFor(canOnly())).toBe("/staff/account");
   });

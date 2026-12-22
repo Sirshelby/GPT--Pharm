@@ -6,6 +6,13 @@ export const SALES_PERMISSIONS = ["sales.create", "sales.refund", "reports.view"
 
 export const SECTION_GROUPS = [
   {
+    label: "Business",
+    sections: [
+      { to: "/staff/overview", label: "Overview", icon: "gauge", permission: "reports.view" },
+      { to: "/staff/reports", label: "Reports", icon: "chart", permission: "reports.view" },
+    ],
+  },
+  {
     label: "Pharmacy",
     sections: [
       { to: "/staff/prescriptions", label: "Prescriptions", icon: "prescription", permission: "prescriptions.view", countKey: "prescriptions" },
