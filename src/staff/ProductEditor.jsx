@@ -32,6 +32,7 @@ const BLANK = {
   sku: "",
   barcode: "",
   reorder_level: "0",
+  vatable: false,
 };
 
 // Optional text fields: blank in the form, null in the database
@@ -174,6 +175,7 @@ export default function ProductEditor() {
       is_archived: product.is_archived,
       is_published: isPrescriptionOnly(product.classification) || product.is_archived ? false : product.is_published,
       reorder_level: Number(product.reorder_level),
+      vatable: product.vatable,
       ...Object.fromEntries(TEXT_FIELDS.map((field) => [field, product[field].trim() || null])),
     };
     if (!tracked) row.in_stock = product.in_stock;
@@ -289,6 +291,9 @@ export default function ProductEditor() {
                 placeholder="e.g. 1500"
               />
             </Field>
+            <Check checked={product.vatable} onChange={(v) => set("vatable", v)}>
+              VAT applies (most medicines are exempt; cosmetics and toiletries usually aren't)
+            </Check>
             <Field label="Description" hint="A sentence or two about what it's for." error={errors.description}>
               <textarea
                 rows={4}
