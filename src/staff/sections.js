@@ -56,6 +56,7 @@ export const SECTION_GROUPS = [
     sections: [
       { to: "/staff/team", label: "Team", icon: "team", permission: "staff.manage" },
       { to: "/staff/activity", label: "Activity log", icon: "activity", permission: "audit.view" },
+      { to: "/staff/settings", label: "Settings", icon: "sliders", permission: "settings.manage" },
     ],
   },
 ];

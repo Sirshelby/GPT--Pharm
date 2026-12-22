@@ -1952,6 +1952,10 @@ body:has(.staff) {
   color: #8a2a1f;
 }
 
+.settings-form {
+  max-width: 40rem;
+}
+
 .print-only {
   display: none;
 }

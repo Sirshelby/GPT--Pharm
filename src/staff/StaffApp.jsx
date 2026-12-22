@@ -19,6 +19,7 @@ import PurchaseOrderDetail from "./PurchaseOrderDetail.jsx";
 import TillPage from "./TillPage.jsx";
 import SalesPage from "./SalesPage.jsx";
 import SaleDetail from "./SaleDetail.jsx";
+import SettingsPage from "./SettingsPage.jsx";
 import TeamPage from "./TeamPage.jsx";
 import ActivityPage from "./ActivityPage.jsx";
 import AccountPage from "./AccountPage.jsx";
@@ -55,6 +56,7 @@ export default function StaffApp() {
           <Route path="till" element={<Allowed permission="sales.create"><TillPage /></Allowed>} />
           <Route path="sales" element={<Allowed permission={SALES_PERMISSIONS}><SalesPage /></Allowed>} />
           <Route path="sales/:id" element={<Allowed permission={SALES_PERMISSIONS}><SaleDetail /></Allowed>} />
+          <Route path="settings" element={<Allowed permission="settings.manage"><SettingsPage /></Allowed>} />
           <Route path="team" element={<Allowed permission="staff.manage"><TeamPage /></Allowed>} />
           <Route path="activity" element={<Allowed permission="audit.view"><ActivityPage /></Allowed>} />
           <Route path="account" element={<AccountPage />} />
