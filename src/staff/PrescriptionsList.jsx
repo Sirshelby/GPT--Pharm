@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { supabase } from "../lib/supabase.js";
-import { Empty, FilterTabs, LoadError, StatusBadge } from "./bits.jsx";
+import { Empty, FilterTabs, LoadError, Modal, StatusBadge } from "./bits.jsx";
+import { REVIEW_STATES } from "./dispensing.js";
 import { PRESCRIPTION_STATUSES, statusLabel, timeAgo } from "./format.js";
+import { useStaff } from "./session.jsx";
 
 const VIEWS = {
   active: { label: "To do", statuses: ["received", "reviewing", "ready", "out_for_delivery"] },
   received: { label: "New", statuses: ["received"] },
+  check: { label: "Needs a pharmacist", statuses: ["received", "reviewing"], review: "pending" },
   completed: { label: "Completed", statuses: ["completed"] },
   cancelled: { label: "Cancelled", statuses: ["cancelled"] },
   all: { label: "All", statuses: null },
@@ -17,7 +20,9 @@ const VIEWS = {
 const PAGE_SIZE = 100;
 
 export default function PrescriptionsList() {
+  const { can } = useStaff();
   const [params, setParams] = useSearchParams();
+  const [walkIn, setWalkIn] = useState(false);
   const view = VIEWS[params.get("view")] ? params.get("view") : "active";
   const [search, setSearch] = useState(params.get("q") ?? "");
   const [state, setState] = useState({ status: "loading", rows: [] });
@@ -26,12 +31,13 @@ export default function PrescriptionsList() {
     setState((current) => ({ ...current, status: "loading" }));
     let query = supabase
       .from("prescription_requests")
-      .select("id, reference, kind, full_name, phone, fulfilment, status, created_at")
+      .select("id, reference, kind, source, full_name, phone, fulfilment, status, review, created_at")
       .order("created_at", { ascending: false })
       .limit(PAGE_SIZE);
 
     const statuses = VIEWS[view].statuses;
     if (statuses) query = query.in("status", statuses);
+    if (VIEWS[view].review) query = query.eq("review", VIEWS[view].review);
 
     // Commas and brackets have meaning in Supabase filters, so drop them
     const q = (params.get("q") ?? "").replace(/[,()%*]/g, " ").trim();
@@ -68,9 +74,16 @@ export default function PrescriptionsList() {
     <>
       <div className="staff-head">
         <h1>Prescription requests</h1>
-        <button type="button" className="staff-btn staff-btn--small" onClick={load}>
-          Refresh
-        </button>
+        <div className="staff-head__actions">
+          {can("prescriptions.manage") && (
+            <button type="button" className="staff-btn staff-btn--small staff-btn--primary" onClick={() => setWalkIn(true)}>
+              Record a walk-in
+            </button>
+          )}
+          <button type="button" className="staff-btn staff-btn--small" onClick={load}>
+            Refresh
+          </button>
+        </div>
       </div>
 
       <div className="staff-toolbar">
@@ -130,10 +143,15 @@ export default function PrescriptionsList() {
                     {row.full_name}
                     <span className="staff-table__sub">{row.phone}</span>
                   </td>
-                  <td data-label="Type">{row.kind === "new" ? "New prescription" : "Refill"}</td>
+                  <td data-label="Type">
+                    {row.source === "walk_in" ? "Walk-in" : row.kind === "new" ? "New prescription" : "Refill"}
+                  </td>
                   <td data-label="Getting it by">{row.fulfilment === "delivery" ? "Delivery" : "Pickup"}</td>
                   <td data-label="Status">
                     <StatusBadge status={row.status} label={statusLabel(PRESCRIPTION_STATUSES, row.status)} />
+                    {row.review !== "approved" && row.status !== "cancelled" && (
+                      <span className="staff-table__sub">{REVIEW_STATES[row.review]}</span>
+                    )}
                   </td>
                   <td data-label="Received" title={new Date(row.created_at).toLocaleString()}>{timeAgo(row.created_at)}</td>
                 </tr>
@@ -142,6 +160,86 @@ export default function PrescriptionsList() {
           </table>
         </div>
       )}
+
+      <Modal open={walkIn} title="Record a walk-in prescription" onClose={() => setWalkIn(false)}>
+        <WalkInForm onCancel={() => setWalkIn(false)} />
+      </Modal>
     </>
+  );
+}
+
+const emptyPatient = { full_name: "", phone: "", email: "", patient_date_of_birth: "", notes: "" };
+
+function WalkInForm({ onCancel }) {
+  const navigate = useNavigate();
+  const [form, setForm] = useState(emptyPatient);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const set = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
+
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    setProblem("");
+    const { data: id, error } = await supabase.rpc("record_walk_in_prescription", {
+      full_name: form.full_name,
+      phone: form.phone,
+      email: form.email || null,
+      patient_date_of_birth: form.patient_date_of_birth || null,
+      notes: form.notes || null,
+    });
+    setBusy(false);
+    if (error) {
+      setProblem(error.code?.startsWith("PT") ? error.message : "Couldn't save it. Check your connection and try again.");
+      return;
+    }
+    window.dispatchEvent(new Event("staff:changed"));
+    navigate(`/staff/prescriptions/${id}`);
+  }
+
+  return (
+    <form className="staff-form" onSubmit={save}>
+      <p className="staff-muted">
+        For a paper prescription brought to the counter. Keep the paper copy; a pharmacist checks it on the next screen.
+      </p>
+      <label className="staff-field">
+        <span>Patient's name</span>
+        <input value={form.full_name} onChange={set("full_name")} required maxLength={100} autoComplete="off" />
+      </label>
+      <div className="staff-form__row">
+        <label className="staff-field">
+          <span>Phone</span>
+          <input type="tel" value={form.phone} onChange={set("phone")} required maxLength={20} autoComplete="off" />
+        </label>
+        <label className="staff-field">
+          <span>Date of birth</span>
+          <small>Optional</small>
+          <input type="date" max={new Date().toISOString().slice(0, 10)} value={form.patient_date_of_birth} onChange={set("patient_date_of_birth")} />
+        </label>
+      </div>
+      <label className="staff-field">
+        <span>Email</span>
+        <small>Optional</small>
+        <input type="email" value={form.email} onChange={set("email")} maxLength={200} autoComplete="off" />
+      </label>
+      <label className="staff-field">
+        <span>Notes</span>
+        <small>Optional</small>
+        <textarea rows={2} value={form.notes} onChange={set("notes")} maxLength={1000} />
+      </label>
+      {problem && (
+        <p role="alert" className="staff-error">
+          {problem}
+        </p>
+      )}
+      <div className="staff-form__actions">
+        <button type="submit" className="staff-btn staff-btn--primary" disabled={busy}>
+          {busy ? "Saving…" : "Save and check it"}
+        </button>
+        <button type="button" className="staff-btn" onClick={onCancel} disabled={busy}>
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }
