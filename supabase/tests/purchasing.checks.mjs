@@ -169,4 +169,14 @@ export default async function purchasingChecks({ db, as, check, denied, STAFF })
 
   r = await db.query("select count(*)::int as n from public.audit_log where table_name = 'purchase_orders' and record_id = $1", [order]);
   check("order changes are recorded in the activity log", r.rows[0].n >= 3, r);
+
+  console.log("\nInternal functions");
+  for (const fn of ["refresh_all_availability()", "record_audit()", "touch_updated_at()", "keep_an_admin()"]) {
+    r = await as("authenticated", BUYER, `select public.${fn}`);
+    check(`staff can't call ${fn} through the API`, denied(r), r);
+  }
+  r = await as("anon", null, "select public.receive_stock(product_id=>$1, batch_number=>'X', expiry_date=>$2, quantity=>1)", [vitc, day(30)]);
+  check("visitors can't call the stock functions at all", denied(r), r);
+  r = await as("anon", null, "select public.place_purchase_order($1)", [order]);
+  check("visitors can't call the order functions at all", denied(r), r);
 }
