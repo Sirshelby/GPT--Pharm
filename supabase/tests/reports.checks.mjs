@@ -107,6 +107,9 @@ export default async function reportChecks({ db, as, check, denied, ADMIN, STAFF
   const note = r.rows[0].id;
   r = await as("authenticated", BOSS, "insert into public.notification_reads (notification_id) values ($1)", [note]);
   check("and can mark one read", !r.error, r);
+  r = await as("authenticated", BOSS,
+    "insert into public.notification_reads (notification_id) values ($1) on conflict (notification_id, user_id) do nothing", [note]);
+  check("marking it read twice does no harm", !r.error, r);
   r = await as("authenticated", BOSS, "select user_id from public.notification_reads");
   check("which only marks it for them", r.rows?.length === 1 && r.rows[0].user_id === BOSS, r);
   r = await as("authenticated", TILLER, "insert into public.notification_reads (notification_id) values ($1)", [note]);
