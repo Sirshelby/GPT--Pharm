@@ -25,6 +25,7 @@ import ActivityPage from "./ActivityPage.jsx";
 import AccountPage from "./AccountPage.jsx";
 import OverviewPage from "./OverviewPage.jsx";
 import ReportsPage from "./ReportsPage.jsx";
+import NotificationsPage from "./NotificationsPage.jsx";
 import "./staff.css";
 
 // Everything under /staff (and /admin, which redirects here). This whole
@@ -63,6 +64,7 @@ export default function StaffApp() {
           <Route path="activity" element={<Allowed permission="audit.view"><ActivityPage /></Allowed>} />
           <Route path="overview" element={<Allowed permission="reports.view"><OverviewPage /></Allowed>} />
           <Route path="reports" element={<Allowed permission="reports.view"><ReportsPage /></Allowed>} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="account" element={<AccountPage />} />
           <Route path="*" element={<Home />} />
         </Route>

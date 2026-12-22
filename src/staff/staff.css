@@ -2137,6 +2137,85 @@ body:has(.staff) {
   }
 }
 
+/* Notifications */
+.portal-top__bell {
+  position: relative;
+  display: inline-flex;
+  margin-left: auto;
+  padding: 0.5rem;
+  border-radius: var(--radius-pill);
+  color: var(--pine);
+}
+
+.portal-top__bell:hover,
+.portal-top__bell.active {
+  background: var(--mist);
+}
+
+.portal-top__bell + .profile {
+  margin-left: 0;
+}
+
+.portal-top__badge {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  min-width: 1.125rem;
+  padding: 0 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--error);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+  text-align: center;
+}
+
+.notes {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+
+.note--unread {
+  border-left: 4px solid var(--teal-deep);
+}
+
+.note__text {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1 1 20rem;
+}
+
+.note__text p {
+  margin: 0;
+}
+
+.note:not(.note--unread) .note__text strong {
+  font-weight: 500;
+}
+
+.note__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 /* Overview */
 .overview {
   display: grid;

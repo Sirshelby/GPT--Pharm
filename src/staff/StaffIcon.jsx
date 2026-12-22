@@ -57,6 +57,12 @@ const paths = {
     </>
   ),
   activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
+  bell: (
+    <>
+      <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z" />
+      <path d="M10 20.5a2 2 0 0 0 4 0" />
+    </>
+  ),
   chart: <path d="M4 4v16h16M8 16v-5m4 5V8m4 8v-3" />,
   gauge: (
     <>
