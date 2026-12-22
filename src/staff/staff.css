@@ -379,6 +379,12 @@
   font-size: var(--step-3);
 }
 
+.staff-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .staff-intro {
   margin: -0.5rem 0 1rem;
 }
@@ -414,7 +420,9 @@
 .staff-field select,
 .staff-field textarea,
 .staff-select,
-.categories input {
+.categories input,
+.rx-picker input,
+.rx-items__qty input {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
@@ -590,9 +598,20 @@
   color: var(--teal-deep);
 }
 
-.status--cancelled {
+.status--cancelled,
+.status--review-rejected {
   background: #f4e4e2;
   color: #8a2a1f;
+}
+
+.status--review-pending {
+  background: #fdf0d9;
+  color: #7a4b00;
+}
+
+.status--review-approved {
+  background: var(--teal-mint);
+  color: var(--teal-deep);
 }
 
 /* Tables */
@@ -2024,5 +2043,96 @@ body:has(.staff) {
   .receipt__meta,
   .receipt__totals {
     border-color: #000;
+  }
+}
+
+/* Prescription review and dispensing */
+.rx-items {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rx-items__line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rx-items__written,
+.rx-items__product {
+  min-width: 0;
+}
+
+.rx-items__written {
+  font-weight: 600;
+}
+
+.rx-items small {
+  display: block;
+  font-weight: 400;
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+.rx-items__qty input {
+  width: 5rem;
+}
+
+.rx-dispense .rx-items__line {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.rx-dispense .rx-items__product {
+  min-width: 5.5rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.rx-add h3 {
+  margin-top: 0.5rem;
+}
+
+.rx-add__qty {
+  max-width: 8rem;
+}
+
+.rx-picker {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.rx-picker__results {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rx-picker__results button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rx-picker__results button:hover,
+.rx-picker__results button:focus-visible {
+  border-color: var(--teal-deep);
+}
+
+.rx-picker__results small {
+  margin-left: 0.5rem;
+  color: var(--pine-soft);
+}
+
+@media (max-width: 640px) {
+  .rx-items__line {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 }
