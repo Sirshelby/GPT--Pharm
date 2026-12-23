@@ -65,7 +65,7 @@ Log in at `/staff` with an account an admin has invited (see [supabase/README.md
 
 There are six roles: admin, manager, pharmacist, pharmacy assistant, cashier and inventory officer. Each person only sees the sections their role allows, and the database enforces the same rules, so hiding a menu item is never the only lock. See [supabase/README.md](supabase/README.md#adding-staff) for what each role is for.
 
-**Adding a page:** create it in `src/pages`, add a `<Route>` for it in `src/App.jsx`, add it to `navLinks` in `src/content/site.js` if it belongs in the menu, and add its address to `pages` in `vite.config.js` so it's in the sitemap.
+**Adding a page:** create it in `src/pages`, add a `<Route>` for it in `src/App.jsx`, add it to `navLinks` in `src/content/site.js` if it belongs in the menu, and if it's a public page, add its address to `src/content/pages.js` so it's prerendered and in the sitemap.
 
 The About page's "Why we're opening" section is written in general terms. If you'd like to tell your own story there, that's the place for it.
 
@@ -135,7 +135,11 @@ npm run build
 This creates a `dist/` folder you can put on any static host. Both common hosts are already set up:
 
 - **Vercel:** `vercel.json` handles page routing, security headers and caching.
-- **Netlify:** `public/_redirects` and `public/_headers` do the same job.
+- **Netlify:** `netlify.toml` sets the build command, and `public/_redirects` and `public/_headers` do the rest.
+
+The build runs in three steps: Vite builds the site, then builds `src/prerender.jsx` for Node, then `scripts/prerender.js` turns each page listed in `src/content/pages.js` into its own HTML file (`about.html`, `faq.html` and so on) with that page's title and description. Search engines and link previews on WhatsApp and Facebook read those directly. Every other address (`/staff`, `/account`, single products) is served `shell.html` and built in the browser, as before.
+
+Because the public pages are built ahead of time, **trigger a new deploy on opening day** (or whenever you change `site.js`) so they say "Now open". The page corrects itself in the browser anyway, but search engines and link previews only see what was built.
 
 If you change the security headers, change them in both places. If you add anything that loads from another domain (analytics, a chat widget, embedded video), add that domain to the `Content-Security-Policy` header or the browser will block it.
 
@@ -149,16 +153,27 @@ src/
   account/              the customer account: sign-up, details, addresses, prescriptions
   staff/                the staff dashboard (login, prescriptions, messages, opening list, products)
   lib/                  talking to Supabase, form checks, formatting helpers
+  content/pages.js      the public pages that are prerendered and go in the sitemap
   hooks/                page title and description
+  prerender.jsx         renders a page to HTML at build time (see Deploying)
   styles/global.css     colours, type scale, buttons, shared layout
+scripts/prerender.js    writes the prerendered pages into dist/ after the build
 supabase/
   migrations/           the database: tables, security rules, storage buckets, functions
   functions/            notify-staff: emails the team about new requests
   tests/                the database permission tests
   README.md             backend setup guide
 public/                 icons, social preview image, host config
+netlify.toml            Netlify build command
 vite.config.js          build settings, sitemap, robots.txt, structured data
 ```
+
+## How it fits together
+
+- **The website and dashboard** are one React app, built by Vite into plain files. Public pages are prerendered; the dashboard (`/staff`) and customer account (`/account`) are separate downloads that only load when someone visits them.
+- **Supabase** holds everything else: the database, logins (staff and customers have separate sessions in the browser, see `src/lib/supabase.js`), uploaded prescription photos and two server functions for emails and staff invites.
+- **The rules live in the database.** Row-level security decides who can read what, and anything that changes stock, money or a prescription goes through a database function that checks the person's permission first (see [supabase/README.md](supabase/README.md#how-the-security-works-in-one-paragraph)). The website only hides what someone can't use; it is never the only lock.
+- **Scheduled jobs** run inside the database with pg_cron: the morning alerts and refreshing which products show as in stock.
 
 ## Design notes
 
