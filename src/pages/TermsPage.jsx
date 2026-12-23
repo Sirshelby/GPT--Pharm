@@ -5,7 +5,7 @@ import { business } from "../content/site.js";
 
 // Have these checked by your lawyer before launch, and update the date
 // below whenever the wording changes.
-const UPDATED = "12 October 2026";
+const UPDATED = "23 December 2026";
 
 const sections = [
   {
@@ -57,6 +57,44 @@ const sections = [
           child. Sending a prescription that's been altered or isn't genuine may be a criminal offence, and we
           may report it. This service isn't for emergencies: if you're seriously unwell, go to the nearest
           hospital.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: "Your account",
+    body: (
+      <>
+        <p>
+          You can make an account to keep your details and delivery addresses saved and follow your
+          prescription requests and orders. You need to be 18 or over. Keep your password to yourself, and
+          tell us straight away if you think someone else has used your account.
+        </p>
+        <p>
+          Please keep your details accurate, especially your phone number, because that's how our
+          pharmacists reach you. You can delete your account at any time from your account page.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: "Ordering online",
+    body: (
+      <>
+        <p>
+          When we take orders on this website, you can order general-sale and over-the-counter products
+          to collect or have delivered. Medicines that need a pharmacist's involvement, including
+          prescription-only medicines, can't be ordered online.
+        </p>
+        <p>
+          Placing an order is a request, not a contract. We'll call you to confirm it, including any
+          delivery charge, and the sale is made when you pay on collection or delivery. If a price has
+          changed since you ordered, we'll tell you before you pay, and you can change or cancel the order.
+          Our pharmacists may decline to supply anything they judge isn't right for you.
+        </p>
+        <p>
+          You can cancel from your account until the order is packed, or by calling us after that. We may
+          cancel an order if something is out of stock or we can't reach you, and we'll tell you why.
         </p>
       </>
     ),
