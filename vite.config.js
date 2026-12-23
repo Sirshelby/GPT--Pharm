@@ -34,15 +34,27 @@ function seo(siteUrl) {
   return {
     name: "gpt-pharm-seo",
 
-    transformIndexHtml() {
-      const tags = [
-        {
-          tag: "script",
-          attrs: { type: "application/ld+json" },
-          children: JSON.stringify(structuredData),
-          injectTo: "head",
-        },
-      ];
+    transformIndexHtml(html, { bundle }) {
+      const tags = [];
+
+      // The heading and body fonts are needed for the first screen. Asking
+      // for them up front stops the text jumping when they arrive.
+      for (const file of Object.keys(bundle ?? {})) {
+        if (/(young-serif-latin-400-normal|hanken-grotesk-latin-wght-normal)-[\w-]+\.woff2$/.test(file)) {
+          tags.push({
+            tag: "link",
+            attrs: { rel: "preload", href: `/${file}`, as: "font", type: "font/woff2", crossorigin: true },
+            injectTo: "head",
+          });
+        }
+      }
+
+      tags.push({
+        tag: "script",
+        attrs: { type: "application/ld+json" },
+        children: JSON.stringify(structuredData),
+        injectTo: "head",
+      });
 
       if (url) {
         tags.push(
