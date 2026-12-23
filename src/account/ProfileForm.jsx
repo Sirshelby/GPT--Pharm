@@ -29,9 +29,12 @@ export default function ProfileForm({ userId, profile, onSaved, onCancel }) {
 
     setBusy(true);
     setProblem("");
-    const { error } = profile
-      ? await customerClient.from("customers").update(changes).eq("id", userId)
-      : await customerClient.from("customers").insert(changes);
+    const customers = () => customerClient.from("customers");
+    let { error } = profile
+      ? await customers().update(changes).eq("id", userId)
+      : await customers().insert(changes);
+    // The row was made while the page was loading, so save over it instead
+    if (error?.code === "23505") ({ error } = await customers().update(changes).eq("id", userId));
     setBusy(false);
     if (error) {
       console.error("Couldn't save the profile:", error);
