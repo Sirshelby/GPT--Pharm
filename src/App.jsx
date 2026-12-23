@@ -20,6 +20,7 @@ const PrescriptionsPage = lazy(() => import("./pages/PrescriptionsPage.jsx"));
 const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
 const AccountPage = lazy(() => import("./pages/AccountPage.jsx"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage.jsx"));
+const BasketPage = lazy(() => import("./pages/BasketPage.jsx"));
 const StaffApp = lazy(() => import("./staff/StaffApp.jsx"));
 
 // Adding a page? Create it in src/pages, add a <Route> here, add it to
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="contact" element={<ContactPage />} />
           <Route path="account" element={<AccountPage />} />
           <Route path="account/reset" element={<ResetPasswordPage />} />
+          <Route path="basket" element={<BasketPage />} />
           <Route path="faq" element={<FaqPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="terms" element={<TermsPage />} />

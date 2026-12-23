@@ -1,0 +1,75 @@
+.basket {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 40rem;
+}
+
+.basket__lines ul {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.basket__line {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.basket__name {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+
+.basket__name:hover {
+  text-decoration: underline;
+}
+
+.basket__qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.basket__qty button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.basket__qty button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.basket__qty span {
+  min-width: 1.5rem;
+  text-align: center;
+}
+
+.basket__price {
+  min-width: 5rem;
+  text-align: right;
+}
+
+.basket__total {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--step-1);
+}
+
+.basket__addresses {
+  display: grid;
+  gap: 0.75rem;
+  border: 0;
+  padding: 0;
+}

@@ -58,6 +58,12 @@ const paths = {
       <circle cx="17" cy="17.5" r="1.75" />
     </>
   ),
+  basket: (
+    <>
+      <path d="M5 9h14l-1.4 9.1a2 2 0 0 1-2 1.9H8.4a2 2 0 0 1-2-1.9L5 9Z" />
+      <path d="M9 9V7a3 3 0 0 1 6 0v2" />
+    </>
+  ),
   user: (
     <>
       <circle cx="12" cy="8.5" r="3.75" />
