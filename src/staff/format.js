@@ -39,6 +39,15 @@ export const PRESCRIPTION_STATUSES = [
   { value: "cancelled", label: "Cancelled" },
 ];
 
+export const ORDER_STATUSES = [
+  { value: "placed", label: "New" },
+  { value: "confirmed", label: "Confirmed" },
+  { value: "ready", label: "Packed" },
+  { value: "out_for_delivery", label: "Out for delivery" },
+  { value: "completed", label: "Completed" },
+  { value: "cancelled", label: "Cancelled" },
+];
+
 export const ENQUIRY_STATUSES = [
   { value: "new", label: "New" },
   { value: "replied", label: "Replied" },

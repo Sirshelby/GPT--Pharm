@@ -25,9 +25,10 @@ export default function StaffLayout() {
   const canSeePrescriptions = member ? can("prescriptions.view") : false;
   const canSeeEnquiries = member ? can("enquiries.view") : false;
   const canSeeOrders = member ? can("purchasing.manage") || can("inventory.receive") : false;
+  const canSeeWebOrders = can("orders.view");
 
   const refreshCounts = useCallback(async () => {
-    const [prescriptions, enquiries, stock, orders, notes] = await Promise.all([
+    const [prescriptions, enquiries, stock, orders, webOrders, notes] = await Promise.all([
       canSeePrescriptions
         ? supabase.from("prescription_requests").select("id", { count: "exact", head: true }).eq("status", "received")
         : { count: 0 },
@@ -39,6 +40,9 @@ export default function StaffLayout() {
       canSeeOrders
         ? supabase.from("purchase_orders").select("id", { count: "exact", head: true }).in("status", ["ordered", "part_received"])
         : { count: 0 },
+      canSeeWebOrders
+        ? supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "placed")
+        : { count: 0 },
       loadNotifications().catch(() => []),
     ]);
     setCounts({
@@ -47,8 +51,9 @@ export default function StaffLayout() {
       enquiries: enquiries.count ?? 0,
       stock: stock.count ?? 0,
       orders: orders.count ?? 0,
+      webOrders: webOrders.count ?? 0,
     });
-  }, [canSeePrescriptions, canSeeEnquiries, canSeeOrders]);
+  }, [canSeePrescriptions, canSeeEnquiries, canSeeOrders, canSeeWebOrders]);
 
   useEffect(() => {
     if (!member) return;

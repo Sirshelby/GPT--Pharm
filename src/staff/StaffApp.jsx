@@ -11,6 +11,8 @@ import EnquiriesList from "./EnquiriesList.jsx";
 import SignupsList from "./SignupsList.jsx";
 import CustomersPage from "./CustomersPage.jsx";
 import CustomerDetail from "./CustomerDetail.jsx";
+import OrdersPage from "./OrdersPage.jsx";
+import OrderDetail from "./OrderDetail.jsx";
 import ProductsList from "./ProductsList.jsx";
 import ProductEditor from "./ProductEditor.jsx";
 import InventoryPage from "./InventoryPage.jsx";
@@ -61,6 +63,8 @@ export default function StaffApp() {
           <Route path="purchase-orders" element={<Allowed permission={ORDER_PERMISSIONS}><PurchaseOrdersPage /></Allowed>} />
           <Route path="purchase-orders/:id" element={<Allowed permission={ORDER_PERMISSIONS}><PurchaseOrderDetail /></Allowed>} />
           <Route path="till" element={<Allowed permission="sales.create"><TillPage /></Allowed>} />
+          <Route path="orders" element={<Allowed permission="orders.view"><OrdersPage /></Allowed>} />
+          <Route path="orders/:id" element={<Allowed permission="orders.view"><OrderDetail /></Allowed>} />
           <Route path="sales" element={<Allowed permission={SALES_PERMISSIONS}><SalesPage /></Allowed>} />
           <Route path="sales/:id" element={<Allowed permission={SALES_PERMISSIONS}><SaleDetail /></Allowed>} />
           <Route path="settings" element={<Allowed permission="settings.manage"><SettingsPage /></Allowed>} />

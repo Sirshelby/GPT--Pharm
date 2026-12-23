@@ -24,6 +24,7 @@ export const SECTION_GROUPS = [
     sections: [
       { to: "/staff/till", label: "Till", icon: "till", permission: "sales.create" },
       { to: "/staff/sales", label: "Sales", icon: "receipt", permission: SALES_PERMISSIONS },
+      { to: "/staff/orders", label: "Website orders", icon: "basket", permission: "orders.view", countKey: "webOrders", countLabel: "new" },
     ],
   },
   {

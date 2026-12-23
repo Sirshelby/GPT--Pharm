@@ -581,12 +581,14 @@
 }
 
 .status--received,
+.status--placed,
 .status--new {
   background: #fdf0d9;
   color: #7a4b00;
 }
 
-.status--reviewing {
+.status--reviewing,
+.status--confirmed {
   background: #e3eefc;
   color: #1d4f91;
 }
@@ -2459,3 +2461,4 @@ body:has(.staff) {
 .staff-form + .timeline {
   margin-top: 0.75rem;
 }
+
