@@ -419,3 +419,8 @@ enabled = true
 # own shared secret (WEBHOOK_SECRET) instead of a Supabase login token.
 [functions.notify-staff]
 verify_jwt = false
+
+# The public medicines API: anyone can read it, and it only ever returns
+# published products
+[functions.catalogue]
+verify_jwt = false
