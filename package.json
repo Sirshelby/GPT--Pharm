@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/prerender.jsx --outDir dist-ssr && node scripts/prerender.js",
     "preview": "vite preview",
     "test:db": "node supabase/tests/permissions.test.mjs supabase/migrations",
     "test:functions": "node --experimental-strip-types supabase/functions/notify-staff/message.test.ts && node --experimental-strip-types supabase/functions/invite-staff/invite.test.ts",

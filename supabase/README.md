@@ -155,7 +155,23 @@ The privacy policy makes promises about how long you keep things, so put a remin
 - **Prescription requests:** keep them as long as pharmacy regulations require, then delete them. Deleting from the dashboard removes the photo too.
 - **When someone asks for their data to be deleted**, an admin can do it from the dashboard. Check first whether the law requires you to keep a record of medicines supplied.
 
-**Backups:** check what your Supabase plan includes under **Database → Backups**. Paid plans add point-in-time recovery, which is worth having once you're handling real prescriptions.
+## Backups and recovery
+
+**What Supabase does for you:** the Free plan has no automatic backups. Pro and above take one every day, kept for a number of days that depends on the plan, and you can restore one from **Database → Backups**. Point-in-time recovery, a paid add-on, lets you go back to an exact minute rather than last night. Once you're handling real prescriptions and sales, a paid plan with daily backups is worth it.
+
+**Your own copy:** whatever the plan, keep a copy outside Supabase, say weekly, somewhere safe and private (it contains health information). With the database connection string from **Connect** in the dashboard:
+
+```bash
+npx supabase db dump --db-url "$DB_URL" -f roles.sql --role-only
+npx supabase db dump --db-url "$DB_URL" -f schema.sql
+npx supabase db dump --db-url "$DB_URL" -f data.sql --use-copy --data-only
+```
+
+This doesn't include uploaded prescription photos, which live in Storage. Download the `prescriptions` bucket from **Storage** if you need those too.
+
+**Restoring into a fresh project** (for example after deleting one by mistake): create the project, then run the three files in order with `psql`, as described in [Supabase's backup guide](https://supabase.com/docs/guides/platform/backups). Then update the website's environment variables to the new project, redeploy the two functions, set their secrets again (step 6) and add the Auth redirect addresses (step 3).
+
+**Test it once.** Restore a backup into a spare project before you need to, so you know it works and how long it takes.
 
 ## Changing the database later
 

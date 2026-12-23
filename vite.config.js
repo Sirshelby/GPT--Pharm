@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
 import { business } from "./src/content/site.js";
+import { indexedPages } from "./src/content/pages.js";
 
 // Search engines and link previews (WhatsApp, X, Facebook) need absolute
 // URLs, which means knowing the live domain. Set VITE_SITE_URL in .env or in
@@ -9,7 +10,6 @@ import { business } from "./src/content/site.js";
 // builds; it just skips the canonical link and the sitemap.
 function seo(siteUrl) {
   const url = siteUrl?.replace(/\/+$/, "");
-  const pages = ["/", "/services", "/products", "/prescriptions", "/about", "/visit", "/contact", "/faq", "/privacy", "/terms"];
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -34,15 +34,27 @@ function seo(siteUrl) {
   return {
     name: "gpt-pharm-seo",
 
-    transformIndexHtml() {
-      const tags = [
-        {
-          tag: "script",
-          attrs: { type: "application/ld+json" },
-          children: JSON.stringify(structuredData),
-          injectTo: "head",
-        },
-      ];
+    transformIndexHtml(html, { bundle }) {
+      const tags = [];
+
+      // The heading and body fonts are needed for the first screen. Asking
+      // for them up front stops the text jumping when they arrive.
+      for (const file of Object.keys(bundle ?? {})) {
+        if (/(young-serif-latin-400-normal|hanken-grotesk-latin-wght-normal)-[\w-]+\.woff2$/.test(file)) {
+          tags.push({
+            tag: "link",
+            attrs: { rel: "preload", href: `/${file}`, as: "font", type: "font/woff2", crossorigin: true },
+            injectTo: "head",
+          });
+        }
+      }
+
+      tags.push({
+        tag: "script",
+        attrs: { type: "application/ld+json" },
+        children: JSON.stringify(structuredData),
+        injectTo: "head",
+      });
 
       if (url) {
         tags.push(
@@ -68,7 +80,7 @@ function seo(siteUrl) {
       }
 
       const today = new Date().toISOString().slice(0, 10);
-      const entries = pages
+      const entries = indexedPages
         .map((path) => `  <url><loc>${url}${path}</loc><lastmod>${today}</lastmod></url>`)
         .join("\n");
 
