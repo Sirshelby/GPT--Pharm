@@ -49,6 +49,11 @@ const sections = [
             scrambled, so even we can't read it), your name, phone number, date of birth if you add it,
             the delivery addresses you save, and whether you want offers by email.
           </li>
+          <li>
+            <strong>Orders, when we take them online:</strong> what you order, whether you're collecting
+            or want delivery, the name, phone number and address the order goes to, any note you add, and
+            how you paid when it was handed over.
+          </li>
         </ul>
         <p>
           We don't use advertising or analytics cookies. Like almost every website, the company that
@@ -81,6 +86,11 @@ const sections = [
             show you where your prescription requests are up to. We rely on the agreement you make with
             us when you sign up. We only email you offers if you've ticked the box for them.
           </li>
+          <li>
+            <strong>Orders:</strong> to prepare your order, contact you about it and deliver it if you
+            asked. We rely on the agreement you make when you place it, and on our legal duty to keep
+            sales records.
+          </li>
         </ul>
         <p>
           You can withdraw your consent at any time by emailing {email}. That won't affect anything we
@@ -96,7 +106,7 @@ const sections = [
       <>
         <p>
           Only members of our pharmacy team, logged in to our private staff system, can see messages,
-          prescription requests and customer accounts. Staff may add short notes to your account, such
+          prescription requests, orders and customer accounts. Staff may add short notes to your account, such
           as the best time to call you; you can ask for a copy of these like anything else we hold. Prescription photos are stored privately and can only be opened through
           short-lived links that expire after a few minutes.
         </p>
@@ -138,6 +148,10 @@ const sections = [
           your account page. That removes your login, details, saved addresses and staff notes straight
           away. Prescription records we're required to keep stay, but are no longer linked to an account,
           and our private activity log, which only our managers can open, keeps a record of the change.
+        </li>
+        <li>
+          <strong>Orders:</strong> for as long as the law requires us to keep sales records. If you
+          delete your account, your orders are no longer linked to it.
         </li>
       </ul>
     ),
