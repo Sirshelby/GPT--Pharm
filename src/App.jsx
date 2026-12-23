@@ -15,6 +15,7 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 // Pages that talk to the database are loaded on demand, so the home page
 // stays quick. The staff dashboard is a separate download altogether.
 const ProductsPage = lazy(() => import("./pages/ProductsPage.jsx"));
+const ProductPage = lazy(() => import("./pages/ProductPage.jsx"));
 const PrescriptionsPage = lazy(() => import("./pages/PrescriptionsPage.jsx"));
 const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
 const AccountPage = lazy(() => import("./pages/AccountPage.jsx"));
@@ -33,6 +34,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="services" element={<ServicesPage />} />
           <Route path="products" element={<ProductsPage />} />
+          <Route path="products/:slug" element={<ProductPage />} />
           <Route path="prescriptions" element={<PrescriptionsPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="visit" element={<VisitPage />} />
