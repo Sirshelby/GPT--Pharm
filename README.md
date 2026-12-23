@@ -124,7 +124,7 @@ This runs three sets of checks without needing a Supabase project:
 
 - **App** (`npm run test:app`): Vitest unit tests for the helpers in `src/`, next to the files they test (`*.test.js`).
 - **Database permissions** (`npm run test:db`): loads every migration into a temporary Postgres that mimics Supabase, then tries a few hundred things as a visitor, a random logged-in user and each staff role, including switched-off accounts, two-factor login, the activity log, stock, purchasing, the till, dispensing, reports and notifications. Examples: can a visitor read prescriptions? Can staff change what a customer wrote? Can anyone publish a prescription-only medicine? Run it after any change in `supabase/migrations`.
-- **Server functions** (`npm run test:functions`): checks that the notification emails never include names, phone numbers or medicines, and that staff invites are validated.
+- **Server functions** (`npm run test:functions`): checks that the notification emails never include names, phone numbers or medicines, that staff invites are validated, and that the medicines API only reads what it should.
 
 ## Deploying
 
@@ -160,7 +160,7 @@ src/
 scripts/prerender.js    writes the prerendered pages into dist/ after the build
 supabase/
   migrations/           the database: tables, security rules, storage buckets, functions
-  functions/            notify-staff: emails the team about new requests
+  functions/            notify-staff (alert emails), invite-staff, catalogue (public medicines API)
   tests/                the database permission tests
   README.md             backend setup guide
 public/                 icons, social preview image, host config
@@ -171,7 +171,7 @@ vite.config.js          build settings, sitemap, robots.txt, structured data
 ## How it fits together
 
 - **The website and dashboard** are one React app, built by Vite into plain files. Public pages are prerendered; the dashboard (`/staff`) and customer account (`/account`) are separate downloads that only load when someone visits them.
-- **Supabase** holds everything else: the database, logins (staff and customers have separate sessions in the browser, see `src/lib/supabase.js`), uploaded prescription photos and two server functions for emails and staff invites.
+- **Supabase** holds everything else: the database, logins (staff and customers have separate sessions in the browser, see `src/lib/supabase.js`), uploaded prescription photos and three server functions: emails, staff invites and a public medicines API (see [supabase/README.md](supabase/README.md#medicines-api-optional)).
 - **The rules live in the database.** Row-level security decides who can read what, and anything that changes stock, money or a prescription goes through a database function that checks the person's permission first (see [supabase/README.md](supabase/README.md#how-the-security-works-in-one-paragraph)). The website only hides what someone can't use; it is never the only lock.
 - **Scheduled jobs** run inside the database with pg_cron: the morning alerts and refreshing which products show as in stock.
 
