@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
-import { fetchCatalogue, formatPrice } from "../lib/catalogue.js";
+import { fetchCatalogue, formatPrice, matchesSearch, SORTS, sortProducts } from "../lib/catalogue.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import "../components/Fields.css";
 import "./ProductsPage.css";
@@ -21,13 +21,17 @@ export default function ProductsPage() {
   const [params, setParams] = useSearchParams();
   const [category, setCategory] = useState(params.get("category") ?? "");
   const [search, setSearch] = useState(params.get("q") ?? "");
+  const [sort, setSort] = useState(SORTS.some((s) => s.value === params.get("sort")) ? params.get("sort") : "name");
+  const [inStockOnly, setInStockOnly] = useState(params.get("stock") === "in");
 
   useEffect(() => {
     const next = new URLSearchParams();
     if (category) next.set("category", category);
     if (search.trim()) next.set("q", search.trim());
+    if (sort !== "name") next.set("sort", sort);
+    if (inStockOnly) next.set("stock", "in");
     setParams(next, { replace: true });
-  }, [category, search, setParams]);
+  }, [category, search, sort, inStockOnly, setParams]);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,13 +54,13 @@ export default function ProductsPage() {
 
   const shown = useMemo(() => {
     const activeCategory = state.categories.find((c) => c.slug === category);
-    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
-    return state.products.filter((product) => {
+    const matching = state.products.filter((product) => {
       if (activeCategory && product.category_id !== activeCategory.id) return false;
-      const haystack = `${product.name} ${product.description ?? ""}`.toLowerCase();
-      return words.every((word) => haystack.includes(word));
+      if (inStockOnly && !product.in_stock) return false;
+      return matchesSearch(product, search);
     });
-  }, [state, category, search]);
+    return sortProducts(matching, sort);
+  }, [state, category, search, sort, inStockOnly]);
 
   const categoryName = (id) => state.categories.find((c) => c.id === id)?.name;
 
@@ -137,9 +141,25 @@ export default function ProductsPage() {
                 </div>
               </div>
 
-              <p className="catalogue__count" aria-live="polite">
-                {shown.length === 1 ? "1 product" : `${shown.length} products`}
-              </p>
+              <div className="catalogue__bar">
+                <p className="catalogue__count" aria-live="polite">
+                  {shown.length === 1 ? "1 product" : `${shown.length} products`}
+                </p>
+                <label className="check catalogue__stock">
+                  <input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} />
+                  <span>In stock only</span>
+                </label>
+                <label className="catalogue__sort">
+                  <span>Sort by</span>
+                  <select className="field__input field__input--select" value={sort} onChange={(event) => setSort(event.target.value)}>
+                    {SORTS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
 
               {shown.length === 0 ? (
                 <div className="catalogue__message">
@@ -167,7 +187,7 @@ export default function ProductsPage() {
   );
 }
 
-function ProductCard({ product, categoryName }) {
+export function ProductCard({ product, categoryName }) {
   const price = formatPrice(product.price);
   const askLink = `/contact?${new URLSearchParams({ product: product.slug, name: product.name })}`;
 
@@ -182,7 +202,11 @@ function ProductCard({ product, categoryName }) {
       </div>
       <div className="product__body">
         {categoryName && <p className="product__category">{categoryName}</p>}
-        <h2 className="product__name">{product.name}</h2>
+        <h2 className="product__name">
+          <Link to={`/products/${product.slug}`} className="product__link">
+            {product.name}
+          </Link>
+        </h2>
         {product.pack_size && <p className="product__pack">{product.pack_size}</p>}
         {product.description && <p className="product__description">{product.description}</p>}
       </div>
