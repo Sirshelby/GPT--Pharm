@@ -2419,3 +2419,43 @@ body:has(.staff) {
 .nowrap {
   white-space: nowrap;
 }
+
+/* Customers */
+.customer-addresses,
+.customer-rx {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.customer-addresses li {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.customer-rx li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.customer-rx li:last-child {
+  border-bottom: 0;
+}
+
+.customer-rx a {
+  font-weight: 600;
+}
+
+.customer-rx li > span:last-child,
+.customer-rx li > button {
+  margin-left: auto;
+}
+
+.staff-form + .timeline {
+  margin-top: 0.75rem;
+}

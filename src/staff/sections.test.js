@@ -5,10 +5,11 @@ import { homeFor, sectionsFor } from "./sections.js";
 const canOnly = (...allowed) => (permission) => allowed.includes(permission);
 
 describe("sectionsFor", () => {
-  it("gives a cashier the till and their sales, and nothing else", () => {
+  it("gives a cashier the till, their sales and the customer list, and nothing else", () => {
     const groups = sectionsFor(canOnly("sales.create", "customers.view"));
-    expect(groups.map((group) => group.label)).toEqual(["Sales"]);
+    expect(groups.map((group) => group.label)).toEqual(["Sales", "Customers"]);
     expect(groups[0].sections.map((section) => section.label)).toEqual(["Till", "Sales"]);
+    expect(groups[1].sections.map((section) => section.label)).toEqual(["Customers"]);
   });
 
   it("drops empty groups and keeps the order", () => {
