@@ -1,0 +1,5 @@
+# Most Netlify settings live in public/_headers and public/_redirects. This
+# just makes sure the build includes the prerendering step.
+[build]
+  command = "npm run build"
+  publish = "dist"
