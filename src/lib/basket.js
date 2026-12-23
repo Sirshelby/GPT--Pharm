@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 // The online basket, kept in this browser until the order is placed.
 // It holds a copy of each product's name and price for showing the basket;
@@ -39,19 +39,30 @@ export function setQuantity(lines, id, quantity) {
 export const basketTotal = (lines) => lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
 export const basketCount = (lines) => lines.reduce((sum, line) => sum + line.quantity, 0);
 
-// Every component using this sees the same basket, including in other tabs
-export function useBasket() {
-  const [lines, setLines] = useState(readBasket);
+function subscribe(onChange) {
+  window.addEventListener(CHANGED, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(CHANGED, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
 
-  useEffect(() => {
-    const refresh = () => setLines(readBasket());
-    window.addEventListener(CHANGED, refresh);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener(CHANGED, refresh);
-      window.removeEventListener("storage", refresh);
-    };
-  }, []);
+// React needs the same array back until the basket really changes
+let cached = { raw: null, lines: [] };
+function snapshot() {
+  const raw = localStorage.getItem(KEY);
+  if (raw !== cached.raw) cached = { raw, lines: readBasket() };
+  return cached.lines;
+}
+
+const EMPTY = [];
+
+// Every component using this sees the same basket, including in other tabs.
+// Prerendered pages are built with an empty basket, and React swaps in the
+// real one straight after the page loads.
+export function useBasket() {
+  const lines = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
 
   const update = useCallback((change) => {
     const next = change(readBasket());

@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
 import { business } from "./src/content/site.js";
+import { indexedPages } from "./src/content/pages.js";
 
 // Search engines and link previews (WhatsApp, X, Facebook) need absolute
 // URLs, which means knowing the live domain. Set VITE_SITE_URL in .env or in
@@ -9,7 +10,6 @@ import { business } from "./src/content/site.js";
 // builds; it just skips the canonical link and the sitemap.
 function seo(siteUrl) {
   const url = siteUrl?.replace(/\/+$/, "");
-  const pages = ["/", "/services", "/products", "/prescriptions", "/about", "/visit", "/contact", "/faq", "/privacy", "/terms"];
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -68,7 +68,7 @@ function seo(siteUrl) {
       }
 
       const today = new Date().toISOString().slice(0, 10);
-      const entries = pages
+      const entries = indexedPages
         .map((path) => `  <url><loc>${url}${path}</loc><lastmod>${today}</lastmod></url>`)
         .join("\n");
 

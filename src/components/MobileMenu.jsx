@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink } from "react-router";
 
@@ -6,9 +6,11 @@ import Icon from "./Icon.jsx";
 import { Logo } from "./Logo.jsx";
 
 const FOCUSABLE = "a[href], button:not([disabled])";
+const noChanges = () => () => {};
 
 export default function MobileMenu({ open, onClose, links, action }) {
   const panelRef = useRef(null);
+  const inBrowser = useSyncExternalStore(noChanges, () => true, () => false);
 
   useEffect(() => {
     if (!open) return;
@@ -48,6 +50,10 @@ export default function MobileMenu({ open, onClose, links, action }) {
 
   // Following a link should close the drawer without yanking focus back up to the toggle
   const closeAfterNavigating = () => onClose({ restoreFocus: false });
+
+  // The drawer lives outside the page, so it can't be part of the prerendered
+  // HTML. It appears straight after the page loads instead.
+  if (!inBrowser) return null;
 
   return createPortal(
     <div className={`drawer${open ? " is-open" : ""}`} inert={!open}>

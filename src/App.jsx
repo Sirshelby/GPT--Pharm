@@ -25,7 +25,7 @@ const StaffApp = lazy(() => import("./staff/StaffApp.jsx"));
 
 // Adding a page? Create it in src/pages, add a <Route> here, add it to
 // navLinks in src/content/site.js if it belongs in the menu, and add the
-// path to `pages` in vite.config.js so it goes in the sitemap.
+// path to src/content/pages.js so it goes in the sitemap and is prerendered.
 export default function App() {
   return (
     <>
