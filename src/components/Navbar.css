@@ -70,6 +70,7 @@
   font-size: 0.9375rem;
 }
 
+.site-nav__account,
 .site-nav__toggle {
   display: grid;
   place-items: center;
@@ -78,6 +79,15 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: var(--paper);
+}
+
+.site-nav__account {
+  color: var(--pine);
+}
+
+.site-nav__account:hover,
+.site-nav__account[aria-current="page"] {
+  border-color: var(--teal-deep);
 }
 
 @media (min-width: 560px) {

@@ -54,6 +54,10 @@ export default function Navbar() {
           </ul>
 
           <div className="site-nav__actions">
+            <NavLink to="/account" className="site-nav__account" aria-label="Your account">
+              <Icon name="user" size={20} />
+            </NavLink>
+
             <Link to={action.to} className="btn btn--primary site-nav__cta">
               {action.label}
             </Link>
