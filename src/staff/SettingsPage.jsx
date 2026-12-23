@@ -4,8 +4,9 @@ import { supabase } from "../lib/supabase.js";
 import { LoadError } from "./bits.jsx";
 import { useToast } from "./toast.jsx";
 
-// Business settings used by the till. The shop's name, address and phone
-// on receipts come from src/content/site.js, like the rest of the website.
+// Business settings used by the till, and the switch for online orders.
+// The shop's name, address and phone on receipts come from
+// src/content/site.js, like the rest of the website.
 export default function SettingsPage() {
   const notify = useToast();
   const [form, setForm] = useState(null);
@@ -82,6 +83,87 @@ export default function SettingsPage() {
           </button>
         </div>
       </form>
+
+      <OnlineOrders />
     </>
+  );
+}
+
+// Kept apart from the till settings: switching this on is a legal step, not
+// a preference, so it gets its own save button and its own warning.
+function OnlineOrders() {
+  const notify = useToast();
+  const [form, setForm] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+
+  useEffect(() => {
+    supabase
+      .from("business_settings")
+      .select("online_orders, online_licence_number")
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (error) console.error(error);
+        if (data) setForm({ online_orders: data.online_orders, online_licence_number: data.online_licence_number ?? "" });
+      });
+  }, []);
+
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    setProblem("");
+    const { error } = await supabase
+      .from("business_settings")
+      .update({ online_orders: form.online_orders, online_licence_number: form.online_licence_number.trim() || null })
+      .eq("id", true);
+    setBusy(false);
+    if (error) {
+      console.error(error);
+      setProblem(error.code === "PT400" ? error.message : "That didn't save. Try again.");
+      return;
+    }
+    notify(form.online_orders ? "Online orders are on." : "Online orders are off.");
+  }
+
+  if (!form) return null;
+
+  return (
+    <form className="panel staff-form settings-form" onSubmit={save}>
+      <h2>Online orders</h2>
+      <p className="staff-muted">
+        Lets customers with an account order general-sale and over-the-counter products from the website, to collect or
+        have delivered, and pay on handover. Pharmacy-only and prescription medicines can never be ordered online.
+      </p>
+      <p className="staff-note">
+        Under the PCN's rules for electronic pharmacy, you need a licence for online sales before switching this on.
+        Check the current requirements with the Pharmacy Council of Nigeria.
+      </p>
+      <label className="staff-field">
+        <span>PCN licence number for online sales</span>
+        <input
+          value={form.online_licence_number}
+          maxLength={60}
+          onChange={(event) => setForm((current) => ({ ...current, online_licence_number: event.target.value }))}
+        />
+      </label>
+      <label className="staff-check">
+        <input
+          type="checkbox"
+          checked={form.online_orders}
+          onChange={(event) => setForm((current) => ({ ...current, online_orders: event.target.checked }))}
+        />
+        <span>Take orders on the website</span>
+      </label>
+      {problem && (
+        <p role="alert" className="staff-error">
+          {problem}
+        </p>
+      )}
+      <div className="staff-form__actions">
+        <button type="submit" className="staff-btn staff-btn--primary" disabled={busy}>
+          {busy ? "Saving…" : "Save"}
+        </button>
+      </div>
+    </form>
   );
 }
