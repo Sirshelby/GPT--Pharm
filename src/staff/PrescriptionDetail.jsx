@@ -4,7 +4,9 @@ import { Link, useNavigate, useParams } from "react-router";
 import { supabase } from "../lib/supabase.js";
 import { useStaff } from "./session.jsx";
 import { ConfirmButton, LoadError, StatusBadge } from "./bits.jsx";
-import { formatDateTime, PRESCRIPTION_STATUSES, statusLabel, whatsappNumber } from "./format.js";
+import { formatDate, formatDateTime, PRESCRIPTION_STATUSES, statusLabel, whatsappNumber } from "./format.js";
+import { NEEDS_APPROVAL, REVIEW_STATES } from "./dispensing.js";
+import PrescriptionReview from "./PrescriptionReview.jsx";
 
 // Signed links to the prescription photo expire, so a screenshot of the
 // dashboard or a forwarded link stops working after a few minutes.
@@ -25,7 +27,7 @@ export default function PrescriptionDetail() {
       supabase.from("prescription_requests").select("*").eq("id", id).maybeSingle(),
       supabase
         .from("prescription_request_events")
-        .select("id, status, changed_by, created_at")
+        .select("id, status, note, changed_by, created_at")
         .eq("request_id", id)
         .order("created_at"),
       supabase.from("staff_members").select("user_id, full_name"),
@@ -128,6 +130,7 @@ export default function PrescriptionDetail() {
         <h1>
           {r.reference}
           <StatusBadge status={r.status} label={statusLabel(PRESCRIPTION_STATUSES, r.status)} />
+          <StatusBadge status={`review-${r.review}`} label={REVIEW_STATES[r.review]} />
         </h1>
         <p className="staff-muted">Received {formatDateTime(r.created_at)}</p>
       </div>
@@ -135,7 +138,11 @@ export default function PrescriptionDetail() {
       <div className="detail">
         <div className="detail__main">
           <section className="panel">
-            <h2>{r.kind === "new" ? "New prescription" : "Refill request"}</h2>
+            <h2>{r.source === "walk_in" ? "Walk-in prescription" : r.kind === "new" ? "New prescription" : "Refill request"}</h2>
+
+            {r.source === "walk_in" && (
+              <p className="staff-muted">Brought to the counter. The paper prescription is kept in the shop.</p>
+            )}
 
             {r.file_path &&
               (fileUrl ? (
@@ -167,6 +174,8 @@ export default function PrescriptionDetail() {
             )}
           </section>
 
+          <PrescriptionReview request={r} names={names} onChanged={load} />
+
           <section className="panel">
             <h2>Update</h2>
             <form onSubmit={save} className="staff-form">
@@ -174,8 +183,9 @@ export default function PrescriptionDetail() {
                 <span>Status</span>
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
                   {PRESCRIPTION_STATUSES.map((s) => (
-                    <option key={s.value} value={s.value}>
+                    <option key={s.value} value={s.value} disabled={NEEDS_APPROVAL.includes(s.value) && r.review !== "approved"}>
                       {s.label}
+                      {NEEDS_APPROVAL.includes(s.value) && r.review !== "approved" ? " (after approval)" : ""}
                     </option>
                   ))}
                 </select>
@@ -210,6 +220,12 @@ export default function PrescriptionDetail() {
             <dl className="facts">
               <dt>Name</dt>
               <dd>{r.full_name}</dd>
+              {r.patient_date_of_birth && (
+                <>
+                  <dt>Date of birth</dt>
+                  <dd>{formatDate(r.patient_date_of_birth)}</dd>
+                </>
+              )}
               <dt>Phone</dt>
               <dd>
                 <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}>{r.phone}</a>
@@ -253,10 +269,10 @@ export default function PrescriptionDetail() {
             <ol className="timeline">
               {events.map((e) => (
                 <li key={e.id}>
-                  <strong>{statusLabel(PRESCRIPTION_STATUSES, e.status)}</strong>
+                  <strong>{e.note ?? statusLabel(PRESCRIPTION_STATUSES, e.status)}</strong>
                   <span>
                     {formatDateTime(e.created_at)}
-                    {e.changed_by ? ` by ${names[e.changed_by] ?? "a former staff member"}` : " (sent by customer)"}
+                    {e.changed_by ? ` by ${names[e.changed_by] ?? "a former staff member"}` : r.source === "walk_in" ? "" : " (sent by customer)"}
                   </span>
                 </li>
               ))}

@@ -28,6 +28,16 @@ const msg = describe(
 assert.equal(msg?.subject, "New message from Tunde");
 assert.ok(!msg.text.includes("Kubwa") && !msg.text.includes("t@x.ng"));
 
+const note = describe(
+  { type: "INSERT", schema: "public", table: "notifications",
+    record: { title: "2 products are out of stock", body: "ORS, Zinc tablets", link: "/staff/inventory" } },
+  site
+);
+assert.equal(note?.subject, "2 products are out of stock");
+assert.match(note.text, /^ORS, Zinc tablets\n\nSee it in the dashboard: https:\/\/gptpharm\.ng\/staff\/inventory$/);
+const odd = describe({ type: "INSERT", schema: "public", table: "notifications", record: { title: "x", link: "https://evil.example" } }, site);
+assert.match(odd.text, /gptpharm\.ng\/staff\/notifications$/);
+
 assert.equal(describe({ type: "UPDATE", schema: "public", table: "enquiries", record: {} }, site), null);
 assert.equal(describe({ type: "INSERT", schema: "public", table: "signups", record: {} }, site), null);
 

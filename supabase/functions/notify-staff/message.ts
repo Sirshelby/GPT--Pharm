@@ -1,4 +1,4 @@
-// Works out what the notification email says. Kept separate from index.ts
+// Works out what the alert email says. Kept separate from index.ts
 // so it can be tested without a server.
 //
 // The golden rule: no health details in email. Email gets forwarded,
@@ -51,6 +51,18 @@ export function describe(payload: WebhookPayload, dashboardUrl: string): Email |
         "",
         `Read and reply in the dashboard: ${dashboardUrl}/staff/enquiries`,
       ].join("\n"),
+    };
+  }
+
+  // The morning notes from generate_daily_alerts(): stock and workload,
+  // never patient details
+  if (payload.table === "notifications") {
+    const link = typeof r.link === "string" && r.link.startsWith("/staff") ? r.link : "/staff/notifications";
+    return {
+      subject: String(r.title),
+      text: [r.body ? String(r.body) : null, r.body ? "" : null, `See it in the dashboard: ${dashboardUrl}${link}`]
+        .filter((line) => line !== null)
+        .join("\n"),
     };
   }
 

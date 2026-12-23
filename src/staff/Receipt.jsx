@@ -27,6 +27,12 @@ export default function Receipt({ sale, items, refunds = [], cashier, footer }) 
           <dt>Date</dt>
           <dd>{formatDateTime(sale.created_at)}</dd>
         </div>
+        {sale.prescription?.reference && (
+          <div>
+            <dt>Prescription</dt>
+            <dd>{sale.prescription.reference}</dd>
+          </div>
+        )}
         {cashier && (
           <div>
             <dt>Served by</dt>
@@ -44,6 +50,9 @@ export default function Receipt({ sale, items, refunds = [], cashier, footer }) 
                 <span className="receipt__qty">
                   {item.quantity} × {formatPrice(item.unit_price)}
                 </span>
+                {item.prescription_item?.directions && (
+                  <span className="receipt__qty">{item.prescription_item.directions}</span>
+                )}
               </td>
               <td>{formatPrice(item.line_total)}</td>
             </tr>
@@ -102,7 +111,9 @@ export default function Receipt({ sale, items, refunds = [], cashier, footer }) 
 export async function loadReceipt(saleId) {
   const { data: sale, error } = await supabase
     .from("sales")
-    .select("*, items:sale_items(*), refunds(*, items:refund_items(*))")
+    .select(
+      "*, prescription:prescription_requests(reference), items:sale_items(*, prescription_item:prescription_items(directions)), refunds(*, items:refund_items(*))",
+    )
     .eq("id", saleId)
     .order("product_name", { referencedTable: "sale_items" })
     .order("created_at", { referencedTable: "refunds" })

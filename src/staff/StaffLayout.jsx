@@ -8,6 +8,7 @@ import { roleLabel } from "./roles.js";
 import { sectionsFor } from "./sections.js";
 import { useStaff } from "./session.jsx";
 import StaffIcon from "./StaffIcon.jsx";
+import { loadNotifications } from "./notifications.js";
 import { ToastProvider } from "./toast.jsx";
 
 // How often the "new" counts in the menu refresh, in milliseconds
@@ -26,7 +27,7 @@ export default function StaffLayout() {
   const canSeeOrders = member ? can("purchasing.manage") || can("inventory.receive") : false;
 
   const refreshCounts = useCallback(async () => {
-    const [prescriptions, enquiries, stock, orders] = await Promise.all([
+    const [prescriptions, enquiries, stock, orders, notes] = await Promise.all([
       canSeePrescriptions
         ? supabase.from("prescription_requests").select("id", { count: "exact", head: true }).eq("status", "received")
         : { count: 0 },
@@ -38,8 +39,10 @@ export default function StaffLayout() {
       canSeeOrders
         ? supabase.from("purchase_orders").select("id", { count: "exact", head: true }).in("status", ["ordered", "part_received"])
         : { count: 0 },
+      loadNotifications().catch(() => []),
     ]);
     setCounts({
+      notifications: notes.filter((note) => !note.read).length,
       prescriptions: prescriptions.count ?? 0,
       enquiries: enquiries.count ?? 0,
       stock: stock.count ?? 0,
@@ -161,6 +164,14 @@ export default function StaffLayout() {
             >
               <StaffIcon name={drawerOpen ? "close" : "menu"} label={drawerOpen ? "Close menu" : "Open menu"} />
             </button>
+            <NavLink
+              to="/staff/notifications"
+              className="portal-top__bell"
+              aria-label={counts.notifications > 0 ? `Notifications, ${counts.notifications} unread` : "Notifications"}
+            >
+              <StaffIcon name="bell" />
+              {counts.notifications > 0 && <span className="portal-top__badge">{counts.notifications}</span>}
+            </NavLink>
             <ProfileMenu member={member} onSignOut={signOut} />
           </header>
 
