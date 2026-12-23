@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Navigate, useSearchParams } from "react-router";
 
 import Addresses from "../account/Addresses.jsx";
+import MyOrders from "../account/MyOrders.jsx";
 import MyPrescriptions from "../account/MyPrescriptions.jsx";
 import ProfileForm from "../account/ProfileForm.jsx";
 import SignIn from "../account/SignIn.jsx";
@@ -21,6 +23,10 @@ export default function AccountPage() {
   );
   const customer = useCustomer();
   const { loading, session, profile } = customer;
+  // Sent here from the basket to log in; go back once they're set up
+  const [params] = useSearchParams();
+  const next = params.get("next");
+  if (profile && next?.startsWith("/") && !next.startsWith("//")) return <Navigate to={next} replace />;
 
   let title = "Your account";
   if (!loading && !session) title = "Log in or sign up";
@@ -60,6 +66,8 @@ function AccountHome({ customer }) {
 
   return (
     <div className="account-grid">
+      <MyOrders />
+
       <section className="account-card account-grid__wide" aria-labelledby="account-rx">
         <h2 id="account-rx" className="account-heading">Your prescriptions</h2>
         <MyPrescriptions />
