@@ -10,14 +10,30 @@ if (!url || !key) {
   );
 }
 
-// Visitors never log in. Staff do, on the dashboard, and we keep them
-// logged in between visits under a key that's clearly ours.
+// Staff log in on the dashboard and customers on /account. Each gets their
+// own client and storage key, so someone who is both never has one login
+// overwrite the other. Links in emails (invites, password resets, sign-up
+// confirmations) are only picked up by the client they were meant for.
+const onPath = (prefix) => (link) => link.pathname.startsWith(prefix);
+
 export const supabase =
   url && key
     ? createClient(url, key, {
-        auth: { persistSession: true, storageKey: "gptpharm-staff-session" },
+        auth: { persistSession: true, storageKey: "gptpharm-staff-session", detectSessionInUrl: onPath("/staff") },
       })
     : null;
+
+export const customerClient =
+  url && key
+    ? createClient(url, key, {
+        auth: { persistSession: true, storageKey: "gptpharm-customer-session", detectSessionInUrl: onPath("/account") },
+      })
+    : null;
+
+export function requireCustomerClient() {
+  if (!customerClient) throw new Error("Supabase isn't configured. Check the environment variables.");
+  return customerClient;
+}
 
 // Most of the site loads this file lazily, the first time it's needed, so
 // people who only read the pages never download the Supabase library.

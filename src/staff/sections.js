@@ -56,7 +56,10 @@ export const SECTION_GROUPS = [
   },
   {
     label: "Customers",
-    sections: [{ to: "/staff/signups", label: "Opening list", icon: "list", permission: "signups.view" }],
+    sections: [
+      { to: "/staff/customers", label: "Customers", icon: "user", permission: "customers.view" },
+      { to: "/staff/signups", label: "Opening list", icon: "list", permission: "signups.view" },
+    ],
   },
   {
     label: "Admin",

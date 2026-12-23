@@ -81,6 +81,11 @@ export default function MobileMenu({ open, onClose, links, action }) {
               </NavLink>
             </li>
           ))}
+          <li>
+            <NavLink to="/account" className="drawer__link" onClick={closeAfterNavigating}>
+              Your account
+            </NavLink>
+          </li>
         </ul>
 
         <Link to={action.to} className="btn btn--primary drawer__cta" onClick={closeAfterNavigating}>

@@ -4,7 +4,7 @@ import { business } from "../content/site.js";
 // Written for the Nigeria Data Protection Act 2023. Have it checked by your
 // lawyer or data protection officer before launch, and update the date below
 // whenever the wording changes.
-const UPDATED = "12 October 2026";
+const UPDATED = "23 December 2026";
 
 const email = business.email ? (
   <a href={`mailto:${business.email}`} className="text-link">
@@ -44,6 +44,11 @@ const sections = [
             address if you want delivery, and any notes you add. This is health information, which
             the law treats as sensitive personal data.
           </li>
+          <li>
+            <strong>Your account, if you make one:</strong> your email address, a password (stored
+            scrambled, so even we can't read it), your name, phone number, date of birth if you add it,
+            the delivery addresses you save, and whether you want offers by email.
+          </li>
         </ul>
         <p>
           We don't use advertising or analytics cookies. Like almost every website, the company that
@@ -71,6 +76,11 @@ const sections = [
             you about it, prepare your medicines and deliver them if you asked. We rely on the explicit
             consent you give by ticking the box on the form, and on our legal duties as a pharmacy.
           </li>
+          <li>
+            <strong>Your account:</strong> to let you log in, keep your details and addresses ready, and
+            show you where your prescription requests are up to. We rely on the agreement you make with
+            us when you sign up. We only email you offers if you've ticked the box for them.
+          </li>
         </ul>
         <p>
           You can withdraw your consent at any time by emailing {email}. That won't affect anything we
@@ -85,8 +95,9 @@ const sections = [
     body: (
       <>
         <p>
-          Only members of our pharmacy team, logged in to our private staff system, can see messages and
-          prescription requests. Prescription photos are stored privately and can only be opened through
+          Only members of our pharmacy team, logged in to our private staff system, can see messages,
+          prescription requests and customer accounts. Staff may add short notes to your account, such
+          as the best time to call you; you can ask for a copy of these like anything else we hold. Prescription photos are stored privately and can only be opened through
           short-lived links that expire after a few minutes.
         </p>
         <p>
@@ -122,6 +133,12 @@ const sections = [
           records of medicines we supply, then deleted. If we don't supply anything, we delete the
           request, including the photo, once it's no longer needed.
         </li>
+        <li>
+          <strong>Your account:</strong> until you delete it, which you can do yourself at any time from
+          your account page. That removes your login, details, saved addresses and staff notes straight
+          away. Prescription records we're required to keep stay, but are no longer linked to an account,
+          and our private activity log, which only our managers can open, keeps a record of the change.
+        </li>
       </ul>
     ),
   },
@@ -130,8 +147,8 @@ const sections = [
     body: (
       <p>
         The website uses an encrypted (HTTPS) connection. Our database only lets visitors add
-        information, never read it back, so nobody can see your details through the website. Staff
-        accounts need a password, and only people we've added to our team can log in. Changes to
+        information, never read it back, so nobody can see your details through the website. If you
+        have an account, you can see your own details and nobody else's. Staff accounts need a password, and only people we've added to our team can log in. Changes to
         prescription requests are recorded, so we can see who did what.
       </p>
     ),

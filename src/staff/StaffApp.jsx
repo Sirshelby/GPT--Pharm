@@ -9,6 +9,8 @@ import PrescriptionsList from "./PrescriptionsList.jsx";
 import PrescriptionDetail from "./PrescriptionDetail.jsx";
 import EnquiriesList from "./EnquiriesList.jsx";
 import SignupsList from "./SignupsList.jsx";
+import CustomersPage from "./CustomersPage.jsx";
+import CustomerDetail from "./CustomerDetail.jsx";
 import ProductsList from "./ProductsList.jsx";
 import ProductEditor from "./ProductEditor.jsx";
 import InventoryPage from "./InventoryPage.jsx";
@@ -47,6 +49,8 @@ export default function StaffApp() {
           <Route path="prescriptions" element={<Allowed permission="prescriptions.view"><PrescriptionsList /></Allowed>} />
           <Route path="prescriptions/:id" element={<Allowed permission="prescriptions.view"><PrescriptionDetail /></Allowed>} />
           <Route path="enquiries" element={<Allowed permission="enquiries.view"><EnquiriesList /></Allowed>} />
+          <Route path="customers" element={<Allowed permission="customers.view"><CustomersPage /></Allowed>} />
+          <Route path="customers/:id" element={<Allowed permission="customers.view"><CustomerDetail /></Allowed>} />
           <Route path="signups" element={<Allowed permission="signups.view"><SignupsList /></Allowed>} />
           <Route path="products" element={<Allowed permission="products.manage"><ProductsList /></Allowed>} />
           <Route path="products/new" element={<Allowed permission="products.manage"><ProductEditor /></Allowed>} />

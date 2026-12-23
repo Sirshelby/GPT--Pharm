@@ -90,7 +90,7 @@ export function checkRequest(values) {
 // returns that name. Visitors can add files there but can't read anything
 // back, not even their own.
 export async function uploadPrescription(file) {
-  const { requireSupabase } = await import("./supabase.js");
+  const { requireCustomerClient } = await import("./supabase.js");
   const type = fileType(file);
   const path = `incoming/${crypto.randomUUID()}.${FILE_TYPES[type]}`;
 
@@ -98,7 +98,7 @@ export async function uploadPrescription(file) {
   // HEIC photos with no type at all, and the bucket refuses untyped files.
   const typed = file.type === type ? file : new File([file], file.name, { type });
 
-  const { error } = await requireSupabase()
+  const { error } = await requireCustomerClient()
     .storage.from("prescriptions")
     .upload(path, typed, { contentType: type, upsert: false });
 
@@ -106,10 +106,11 @@ export async function uploadPrescription(file) {
   return path;
 }
 
-// Returns the reference code, e.g. "RX-7KQ3MD"
+// Returns the reference code, e.g. "RX-7KQ3MD". Sent as the customer when
+// they're logged in, so the request shows up in their account.
 export async function submitRequest(request) {
-  const { requireSupabase } = await import("./supabase.js");
-  const { data, error } = await requireSupabase().rpc("submit_prescription_request", request);
+  const { requireCustomerClient } = await import("./supabase.js");
+  const { data, error } = await requireCustomerClient().rpc("submit_prescription_request", request);
   if (error) throw error;
   return data;
 }

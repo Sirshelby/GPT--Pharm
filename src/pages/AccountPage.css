@@ -1,0 +1,239 @@
+.account {
+  max-width: 64rem;
+}
+
+.account-card {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  max-width: 40rem;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+
+.account-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.account-grid .account-card {
+  max-width: none;
+}
+
+@media (min-width: 860px) {
+  .account-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .account-grid__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.account-heading {
+  font-size: var(--step-2);
+}
+
+.account-muted {
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+.account-fineprint {
+  font-size: var(--step--1);
+  color: var(--pine-soft);
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+/* Buttons that should read as links, e.g. "Forgotten your password?" */
+.account-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+}
+
+.account-tabs__tab {
+  flex: 1;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--pine-soft);
+  cursor: pointer;
+}
+
+.account-tabs__tab[aria-selected="true"] {
+  background: var(--paper);
+  color: var(--pine);
+  box-shadow: 0 1px 3px rgb(15 43 41 / 0.12);
+}
+
+.account-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+}
+
+.account-details dt {
+  color: var(--pine-soft);
+}
+
+.account-details dd {
+  overflow-wrap: anywhere;
+}
+
+.account-addresses,
+.account-rx {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.account-address {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--mist);
+}
+
+.account-address__label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.account-address__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.5rem;
+  font-size: var(--step--1);
+}
+
+.account-address-form {
+  padding: 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--mist);
+}
+
+.account-badge {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--teal-mint);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+
+.account-rx__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-rx__item:last-child {
+  border-bottom: 0;
+}
+
+.account-rx__ref {
+  font-family: var(--font-label);
+  font-weight: 600;
+}
+
+.account-rx__state {
+  text-align: right;
+}
+
+.account-rx__note {
+  flex-basis: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--mist);
+  font-size: var(--step--1);
+}
+
+.account-status {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.account-status--ready,
+.account-status--out_for_delivery {
+  background: var(--teal-mint);
+  color: var(--teal-deep);
+}
+
+.account-status--rejected,
+.account-status--cancelled {
+  background: #fdf0ef;
+  color: var(--error);
+}
+
+.account-leave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.account-leave .account-link-button {
+  color: var(--error);
+}
+
+.account-delete {
+  display: grid;
+  flex-basis: 100%;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-sm);
+  background: #fdf0ef;
+}
+
+.account-delete h3 {
+  font-size: var(--step-1);
+}
+
+.btn--danger {
+  background: var(--error);
+  color: var(--paper);
+}
+
+.btn--danger:hover {
+  background: #8c1b13;
+}
+
+.account-card > .btn {
+  justify-self: start;
+}

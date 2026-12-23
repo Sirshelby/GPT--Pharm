@@ -24,12 +24,15 @@ Then open http://localhost:5173.
 | --- | --- | --- |
 | `/` | Home: a short tour with links to everything else | `src/pages/HomePage.jsx` |
 | `/services` | Services and how prescriptions work | `src/pages/ServicesPage.jsx` |
-| `/products` | Product catalogue, managed from the staff dashboard | `src/pages/ProductsPage.jsx` |
+| `/products` | Product catalogue, managed from the staff dashboard, with search, sorting and an in-stock filter | `src/pages/ProductsPage.jsx` |
+| `/products/:slug` | One product: price, stock, medicine details and others from the same shelf | `src/pages/ProductPage.jsx` |
 | `/prescriptions` | Upload a prescription or ask for a refill | `src/pages/PrescriptionsPage.jsx` |
 | `/about` | Why we're opening and the standards we keep | `src/pages/AboutPage.jsx` |
 | `/visit` | Address, map, hours, delivery and contact details | `src/pages/VisitPage.jsx` |
 | `/contact` | Contact form and other ways to reach us | `src/pages/ContactPage.jsx` |
 | `/faq` | Questions and answers | `src/pages/FaqPage.jsx` |
+| `/account` | Customer sign-up and log in, then their details, addresses and prescription requests | `src/pages/AccountPage.jsx`, `src/account/` |
+| `/account/reset` | Where customers' password reset emails land | `src/pages/ResetPasswordPage.jsx` |
 | `/privacy`, `/terms` | Legal pages | `src/pages/PrivacyPage.jsx`, `TermsPage.jsx` |
 | `/staff` | Staff dashboard (login needed). `/admin` redirects here | `src/staff/` |
 
@@ -45,6 +48,7 @@ Log in at `/staff` with an account an admin has invited (see [supabase/README.md
 - **Reports** (admins and managers): takings by day (with refunds, VAT, cash/card/transfer and cost of goods), products sold with margins, the value of stock on hand at cost and shelf price, and what each member of staff did. Pick any period up to a year, then download as CSV or print. Cost figures depend on cost prices being entered when stock is received; the reports say when some are missing.
 - **Notifications** (the bell, everyone): every morning at 7am the dashboard notes stock that's out, low or near expiry, prescriptions that have waited over a day for a pharmacist, and late deliveries. Each person sees only what their role can act on. They can also be emailed (see [supabase/README.md](supabase/README.md#6-email-alerts-optional-recommended)).
 - **Messages:** read contact-form messages, reply by email and mark them handled.
+- **Customers:** everyone with an account on the website. Find someone by name or phone, see their details, saved addresses and prescriptions, and keep notes for the team (pharmacists, assistants and managers). Prescriptions sent from the same phone number before they had an account are listed as "possibly theirs" to link by hand. Cashiers can look customers up but don't see their prescriptions.
 - **Opening list:** see everyone who signed up and download the list as a spreadsheet.
 - **Products:** add products with photos and prices, record medicine details (generic name, strength, form, NAFDAC number, classification), switch visibility on and off, archive things you no longer stock, and manage categories.
 - **Stock:** receive deliveries by batch number and expiry date, count what's already on the shelf, correct counts, put a batch on hold or recall it, and see every movement. The stock page lists what's out, running low, expiring within 90 days or expired. Once a product has stock recorded, its "in stock" label on the website follows the count.
@@ -92,6 +96,7 @@ Before pointing the domain at the site:
 - [ ] Check with the Pharmacy Council of Nigeria whether you need any approval to take prescription requests online before you switch the form on. The product catalogue is browse-and-ask only, with no online payment, and prescription-only medicines can never be published on it.
 - [ ] Confirm with your accountant whether you need to charge VAT, at what rate, and on which products, then set it under **Settings** and tick "VAT applies" on those products. It starts at 0%.
 - [ ] Set up the backend ([supabase/README.md](supabase/README.md)), invite your team, and add a few products.
+- [ ] Before letting customers make accounts, set up email sending from your own domain ([supabase/README.md](supabase/README.md#3-logins-for-staff-and-customers)). Supabase's built-in email only sends a handful of messages an hour.
 - [ ] Send a test prescription request and a test message through the live site, and check they reach the dashboard (and your inbox, if you set up email alerts).
 - [ ] Set the environment variables on your host (see below), including `VITE_SITE_URL`.
 - [ ] After launch, add the site to [Google Search Console](https://search.google.com/search-console) and submit `/sitemap.xml`, and set up a Google Business Profile so you show up on Maps.
@@ -138,6 +143,7 @@ src/
   content/site.js       business details, copy, services, FAQs
   components/           shared layout, page sections and form fields, each with its own CSS
   pages/                one file per public page
+  account/              the customer account: sign-up, details, addresses, prescriptions
   staff/                the staff dashboard (login, prescriptions, messages, opening list, products)
   lib/                  talking to Supabase, form checks, formatting helpers
   hooks/                page title and description
