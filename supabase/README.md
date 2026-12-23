@@ -11,6 +11,7 @@ You'll need Node 20.19 or newer, and a free account at [supabase.com](https://su
 | `migrations/` | The database, in order: tables, security rules, storage buckets and the functions the website calls. Safe to run more than once. |
 | `functions/notify-staff/` | A small server function that emails your team when a request or message comes in. Optional. |
 | `functions/invite-staff/` | Sends staff invites from the Team page. |
+| `functions/catalogue/` | The public medicines API, for other apps and partners. Optional. |
 | `tests/` | Permission tests. Run `npm run test:db` from the project root. |
 | `seed.sql` | Example products, for local development only. Never added to the live database. |
 | `config.toml` | Settings for the Supabase command-line tool. |
@@ -145,6 +146,61 @@ Without this, new requests and messages still appear in the dashboard; nobody ge
 ## 7. Open the prescription form
 
 The form on `/prescriptions` opens by itself on the `openingDate` set in `src/content/site.js`. To open it earlier, for example for a soft launch, set `acceptPrescriptionRequests: true` there.
+
+## Medicines API (optional)
+
+`functions/catalogue/` is a read-only API that lists the products on your website as JSON, so another app, a delivery partner or a price-comparison site can show what you sell. It returns exactly what `/products` already shows: published products only, with no stock counts, cost prices, barcodes or customer details. Prescription-only and controlled medicines can never be published, so they never appear.
+
+Deploy it:
+
+```bash
+npx supabase functions deploy catalogue
+```
+
+The address is `https://<your-project>.supabase.co/functions/v1/catalogue`. No key is needed.
+
+| Request | Returns |
+| --- | --- |
+| `GET /catalogue` | Published products, A to Z, 50 a page |
+| `GET /catalogue?q=paracetamol` | Products where every word is in the name, generic name, brand name or active ingredient |
+| `GET /catalogue?category=pain-relief` | One category (slugs from `/catalogue/categories`) |
+| `GET /catalogue?in_stock=true` | Only what's in stock |
+| `GET /catalogue?page=2&per_page=20` | Paging, up to 100 a page |
+| `GET /catalogue/<slug>` | One product, or 404 |
+| `GET /catalogue/categories` | The categories |
+
+A list looks like this:
+
+```json
+{
+  "data": [
+    {
+      "slug": "panadol-500mg",
+      "name": "Panadol 500mg",
+      "generic_name": "Paracetamol",
+      "strength": "500mg",
+      "dosage_form": "tablet",
+      "pack_size": "Pack of 12",
+      "nafdac_number": "04-1234",
+      "classification": "otc",
+      "category": { "slug": "pain-relief", "name": "Pain relief" },
+      "price": 1500,
+      "currency": "NGN",
+      "in_stock": true,
+      "image_url": "https://...",
+      "url": "https://gptpharm.ng/products/panadol-500mg",
+      "updated_at": "2026-12-23T10:00:00+00:00"
+    }
+  ],
+  "page": 1,
+  "per_page": 50,
+  "total": 1
+}
+```
+
+`price` is `null` where the website says "Ask for price". `url` needs the `SITE_URL` secret from step 6; without it, it's `null`. Answers are cached for five minutes, so a price change can take that long to show.
+
+Anyone who uses the API sees the same as a visitor to your website, so it's safe to share the address. Tell partners that prices can change and that a listing isn't a promise of stock.
 
 ## Looking after the data
 
