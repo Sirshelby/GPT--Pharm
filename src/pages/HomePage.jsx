@@ -1,6 +1,7 @@
 import Hero from "../components/Hero.jsx";
 import Services from "../components/Services.jsx";
 import Promises from "../components/Promises.jsx";
+import Shelves from "../components/Shelves.jsx";
 import VisitSummary from "../components/VisitSummary.jsx";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 
@@ -16,6 +17,7 @@ export default function HomePage() {
     <>
       <Hero />
       <Services preview />
+      <Shelves />
       <Promises preview />
       <VisitSummary />
     </>
