@@ -98,7 +98,8 @@ export default function Footer() {
         <div className="site-footer__legal">
           <div>
             <p>
-              &copy; {year} {business.name}
+              {/* The year in the prerendered page is the build year until the next deploy */}
+              &copy; <span suppressHydrationWarning>{year}</span> {business.name}
             </p>
             {business.pcnPremisesNumber && (
               <p>Pharmacy Council of Nigeria premises registration: {business.pcnPremisesNumber}</p>

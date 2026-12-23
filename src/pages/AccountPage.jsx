@@ -50,6 +50,12 @@ export default function AccountPage() {
               <h2 className="account-heading">A few details first</h2>
               <p className="account-muted">So our pharmacists know who you are and can reach you.</p>
               <ProfileForm userId={session.user.id} onSaved={customer.reload} />
+              <p className="account-muted account-switch">
+                Logged in as {session.user.email}.{" "}
+                <button type="button" className="text-link" onClick={customer.signOut}>
+                  Not you? Log out
+                </button>
+              </p>
             </div>
           ) : (
             <AccountHome customer={customer} />

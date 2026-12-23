@@ -56,9 +56,11 @@ const sections = [
           </li>
         </ul>
         <p>
-          We don't use advertising or analytics cookies. Like almost every website, the company that
-          hosts it keeps short-term technical logs (such as IP addresses and browser types) to keep the
-          site secure and working.
+          We don't use advertising or analytics cookies. Your browser keeps a few things on your own
+          device so the site works: your login, if you have an account, and what's in your basket. They
+          aren't used to track you, and logging out or clearing your browser removes them. Like almost
+          every website, the company that hosts it keeps short-term technical logs (such as IP addresses
+          and browser types) to keep the site secure and working.
         </p>
       </>
     ),
@@ -113,8 +115,9 @@ const sections = [
         <p>
           We never sell your information or give it to other businesses for their own marketing. We use
           trusted service providers to run this website: one hosts the site and another stores our
-          data (Supabase). We may also use an email service to let our team know when a new request
-          arrives; those emails never contain health details, only a reference number. These providers
+          data (Supabase). We use an email service to send account emails, such as confirming your email address
+          or resetting your password, and to let our team know when a new request arrives; the team's
+          emails never contain health details, only a reference number. These providers
           process data only on our instructions and are bound to keep it secure.
         </p>
         <p>

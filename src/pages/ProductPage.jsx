@@ -60,7 +60,7 @@ export default function ProductPage() {
 
         {state.related?.length > 0 && (
           <div className="product-page__related">
-            <h2>More from {product.category.name.toLowerCase()}</h2>
+            <h2>{product.category ? `More from ${product.category.name.toLowerCase()}` : "More from the same shelf"}</h2>
             <ul className="products-grid">
               {state.related.map((item) => (
                 <ProductCard key={item.id} product={item} />

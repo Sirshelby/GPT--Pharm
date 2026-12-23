@@ -140,7 +140,7 @@ Without this, new requests and messages still appear in the dashboard; nobody ge
    | HTTP header | `x-webhook-secret` = your `WEBHOOK_SECRET` | same |
 
 4. Send a test message from the Contact page. If no email arrives, check **Edge Functions → notify-staff → Logs**.
-5. To also get the morning notifications by email (stock running out or expiring, prescriptions waiting on a pharmacist, late deliveries), add a third hook the same way on the `notifications` table. These name products and order numbers, never patients.
+5. To also get dashboard notifications by email (new website orders, and the morning alerts about stock running out or expiring, prescriptions waiting on a pharmacist and late deliveries), add a third hook the same way on the `notifications` table. These name products and order numbers, never patients.
 
 ## 7. Open the prescription form
 
