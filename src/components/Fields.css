@@ -61,6 +61,14 @@
   transition: border-color 160ms var(--ease);
 }
 
+/* Safari on iPhone gives date boxes a fixed width of their own, wider than
+   the form on small screens */
+.field__input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+}
+
 .field__input:hover {
   border-color: #b5cbc7;
 }
