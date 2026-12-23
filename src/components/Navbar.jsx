@@ -5,6 +5,7 @@ import Icon from "./Icon.jsx";
 import { Logo } from "./Logo.jsx";
 import MobileMenu from "./MobileMenu.jsx";
 import { navLinks } from "../content/site.js";
+import { basketCount, useBasket } from "../lib/basket.js";
 import { isOpen } from "../lib/business.js";
 import { notifyLink } from "../lib/links.js";
 import "./Navbar.css";
@@ -20,6 +21,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef(null);
   const action = primaryAction();
+  const inBasket = basketCount(useBasket().lines);
 
   const closeMenu = useCallback(({ restoreFocus = true } = {}) => {
     setMenuOpen(false);
@@ -54,6 +56,14 @@ export default function Navbar() {
           </ul>
 
           <div className="site-nav__actions">
+            {inBasket > 0 && (
+              <NavLink to="/basket" className="site-nav__account" aria-label={`Basket, ${inBasket} items`}>
+                <Icon name="basket" size={20} />
+                <span className="site-nav__badge" aria-hidden="true">
+                  {inBasket}
+                </span>
+              </NavLink>
+            )}
             <NavLink to="/account" className="site-nav__account" aria-label="Your account">
               <Icon name="user" size={20} />
             </NavLink>

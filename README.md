@@ -31,7 +31,8 @@ Then open http://localhost:5173.
 | `/visit` | Address, map, hours, delivery and contact details | `src/pages/VisitPage.jsx` |
 | `/contact` | Contact form and other ways to reach us | `src/pages/ContactPage.jsx` |
 | `/faq` | Questions and answers | `src/pages/FaqPage.jsx` |
-| `/account` | Customer sign-up and log in, then their details, addresses and prescription requests | `src/pages/AccountPage.jsx`, `src/account/` |
+| `/account` | Customer sign-up and log in, then their details, addresses, prescription requests and orders | `src/pages/AccountPage.jsx`, `src/account/` |
+| `/basket` | The basket and checkout for online orders, once they're switched on | `src/pages/BasketPage.jsx` |
 | `/account/reset` | Where customers' password reset emails land | `src/pages/ResetPasswordPage.jsx` |
 | `/privacy`, `/terms` | Legal pages | `src/pages/PrivacyPage.jsx`, `TermsPage.jsx` |
 | `/staff` | Staff dashboard (login needed). `/admin` redirects here | `src/staff/` |
@@ -54,8 +55,9 @@ Log in at `/staff` with an account an admin has invited (see [supabase/README.md
 - **Stock:** receive deliveries by batch number and expiry date, count what's already on the shelf, correct counts, put a batch on hold or recall it, and see every movement. The stock page lists what's out, running low, expiring within 90 days or expired. Once a product has stock recorded, its "in stock" label on the website follows the count.
 - **Purchase orders:** raise an order with a supplier, add everything that's running low in one click, print it, then receive each delivery batch by batch as it arrives. Orders that won't be completed can be cancelled (nothing arrived) or closed short (part arrived).
 - **Till:** scan a barcode or search by name, build up a basket, take cash (with change worked out), card or transfer, and print a receipt. Managers can give a discount with a reason. Stock comes off the batch that expires first. Prescription-only medicines can't be sold here (they're dispensed from the prescription), and pharmacy-only ones need a pharmacist logged in.
+- **Website orders:** orders customers place on the website, once online ordering is switched on. Call the customer to confirm (and agree any delivery charge), then mark it packed, send it out if it's for delivery, and take payment when it's handed over, just like the till. If a price has changed since they ordered, the page warns you, because the till charges today's price. Cancelling needs a reason, which the customer sees.
 - **Sales:** each day's sales with totals by cash, card and transfer for cashing up, receipt reprints, and refunds (managers only, with a reason). Returned items only go back into stock if whoever gives the refund ticks that the packs are sealed and fit to sell.
-- **Settings** (admins): the VAT rate and the line printed at the bottom of receipts. VAT only applies to products marked "VAT applies", since most medicines are exempt, and shelf prices include it.
+- **Settings** (admins): the VAT rate and the line printed at the bottom of receipts. VAT only applies to products marked "VAT applies", since most medicines are exempt, and shelf prices include it. This is also where online ordering is switched on, which needs your PCN licence number for online sales first.
 - **Suppliers:** keep contact details, PCN licence numbers, payment terms and usual delivery times for each wholesaler.
 - **Team** (admins): invite staff, change roles, switch access off, and choose what each role can do.
 - **Activity log** (admins and managers): who changed what and when, recorded by the database.
@@ -95,6 +97,7 @@ Before pointing the domain at the site:
 - [ ] Confirm the claims on the page are true on day one: NAFDAC-registered suppliers only, a pharmacist on duty during all opening hours, delivery to the listed areas, and the health checks listed under services.
 - [ ] Check with the Pharmacy Council of Nigeria whether you need any approval to take prescription requests online before you switch the form on. The product catalogue is browse-and-ask only, with no online payment, and prescription-only medicines can never be published on it.
 - [ ] Confirm with your accountant whether you need to charge VAT, at what rate, and on which products, then set it under **Settings** and tick "VAT applies" on those products. It starts at 0%.
+- [ ] Leave online ordering switched off until the pharmacy holds a PCN licence for online sales. When it does, enter the number under **Settings** and switch it on. Only general-sale and over-the-counter products can be ordered, payment is on handover, and customers need an account.
 - [ ] Set up the backend ([supabase/README.md](supabase/README.md)), invite your team, and add a few products.
 - [ ] Before letting customers make accounts, set up email sending from your own domain ([supabase/README.md](supabase/README.md#3-logins-for-staff-and-customers)). Supabase's built-in email only sends a handful of messages an hour.
 - [ ] Send a test prescription request and a test message through the live site, and check they reach the dashboard (and your inbox, if you set up email alerts).

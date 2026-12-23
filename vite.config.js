@@ -59,7 +59,7 @@ function seo(siteUrl) {
     generateBundle() {
       // The staff dashboard needs a login anyway, but there's no reason for
       // search engines to even try it.
-      const robots = ["User-agent: *", "Allow: /", "Disallow: /staff", "Disallow: /admin", "Disallow: /account", ...(url ? ["", `Sitemap: ${url}/sitemap.xml`] : [])];
+      const robots = ["User-agent: *", "Allow: /", "Disallow: /staff", "Disallow: /admin", "Disallow: /account", "Disallow: /basket", ...(url ? ["", `Sitemap: ${url}/sitemap.xml`] : [])];
       this.emitFile({ type: "asset", fileName: "robots.txt", source: robots.join("\n") + "\n" });
 
       if (!url) {
