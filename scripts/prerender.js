@@ -23,6 +23,7 @@ function setContent(html, attribute, name, value) {
 for (const path of indexedPages) {
   const { html, meta } = await render(path);
   if (!html.includes("<main")) throw new Error(`${path} rendered without its content`);
+  if (html.includes("<script")) throw new Error(`${path} needs an inline script, which the security headers would block`);
 
   let page = template.replace('<div id="root"></div>', `<div id="root">${html}</div>`);
   if (meta.title) {
