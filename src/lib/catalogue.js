@@ -20,7 +20,7 @@ export async function fetchCatalogue() {
   return { categories: categories.data, products: products.data.map(withImage) };
 }
 
-const CARD_COLUMNS = "id, slug, name, description, pack_size, price, in_stock, image_path, category_id";
+const CARD_COLUMNS = "id, slug, name, description, pack_size, price, in_stock, image_path, category_id, classification";
 
 // One product for its own page, with a few others from the same shelf.
 // Returns null when there's no published product at that address.
@@ -32,7 +32,7 @@ export async function fetchProduct(slug) {
     .from("products")
     .select(
       `${CARD_COLUMNS}, generic_name, brand_name, active_ingredient, strength, dosage_form, manufacturer,
-       nafdac_number, classification, storage_conditions, safety_notes, category:product_categories(slug, name)`
+       nafdac_number, storage_conditions, safety_notes, category:product_categories(slug, name)`
     )
     .eq("slug", slug)
     .eq("is_published", true)

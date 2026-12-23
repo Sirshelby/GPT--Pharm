@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
+import AddToBasket from "../components/AddToBasket.jsx";
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { fetchCatalogue, formatPrice, matchesSearch, SORTS, sortProducts } from "../lib/catalogue.js";
@@ -216,6 +217,7 @@ export function ProductCard({ product, categoryName }) {
           {product.in_stock ? "In stock" : "Out of stock"}
         </p>
       </div>
+      <AddToBasket product={product} className="product__basket" />
       <Link to={askLink} className="btn btn--quiet product__ask">
         Ask about this
       </Link>

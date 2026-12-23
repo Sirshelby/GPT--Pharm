@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
+import AddToBasket from "../components/AddToBasket.jsx";
 import Icon from "../components/Icon.jsx";
 import { business } from "../content/site.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
@@ -118,6 +119,8 @@ function ProductDetails({ product }) {
             </span>
           </p>
         )}
+
+        <AddToBasket product={product} />
 
         <div className="product-page__actions">
           <Link to={askLink} className="btn btn--primary">
