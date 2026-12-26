@@ -23,15 +23,15 @@ export function listenForInstall() {
 }
 
 // "prompt" = we can open the browser's install box
-// "iphone" / "android" = show the steps for doing it by hand
-// null = already running as an app, or a browser that can't
+// "iphone" / "android" / "computer" = show the steps for doing it by hand
+// null = already running as an app
 export function installMethod({ userAgent, maxTouchPoints = 0, standalone = false, canPrompt = false }) {
   if (standalone) return null;
   if (canPrompt) return "prompt";
   // iPads say they're a Mac, but no Mac has a touch screen
   if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) return "iphone";
   if (/Android/.test(userAgent)) return "android";
-  return null;
+  return "computer";
 }
 
 function currentMethod() {

@@ -246,7 +246,7 @@ function ProfileMenu({ member, onSignOut }) {
             <StaffIcon name="shield" />
             Login and security
           </Link>
-          <InstallApp className="profile__item">
+          <InstallApp staff className="profile__item">
             <StaffIcon name="download" />
             Install the staff app
           </InstallApp>

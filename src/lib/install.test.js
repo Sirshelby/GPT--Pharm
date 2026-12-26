@@ -20,8 +20,8 @@ describe("installMethod", () => {
     expect(installMethod({ userAgent: ANDROID })).toBe("android");
   });
 
-  it("offers nothing on a computer that can't install it", () => {
-    expect(installMethod({ userAgent: MAC })).toBeNull();
+  it("gives steps to follow on a computer without an install box", () => {
+    expect(installMethod({ userAgent: MAC })).toBe("computer");
   });
 
   it("offers nothing once it's running as an app", () => {

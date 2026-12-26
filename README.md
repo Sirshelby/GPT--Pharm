@@ -150,7 +150,7 @@ The site installs on a phone as an app, with no app store involved:
 - **Android:** "Get the app" in the menu or the footer, or "Install app" in Chrome's own menu.
 - **iPhone and iPad:** open the site in Safari, tap Share, then "Add to Home Screen". Apple doesn't let websites open an install box, so the "Get the app" button shows these steps instead.
 
-The dashboard installs separately as "Pharm Staff", with a darker icon that opens straight on `/staff`. Install it from a page under `/staff`: open your profile menu and choose "Install the staff app". On a phone that will have both, install the staff app first, because Chrome counts `/staff` as part of the public app once that one is installed.
+The dashboard installs separately as "Pharm Staff", with a darker icon that opens straight on `/staff`. Install it from a page under `/staff`: choose "Install the staff app" on the login page or in your profile menu. Chrome counts `/staff` as part of the public app once that one is installed and stops offering the staff app, so on a device that will have both, install the staff app first. If the public app is already there, remove it, install the staff app, then add the public one back. iPhones take them in any order.
 
 The names, icons and shortcuts are in `public/site.webmanifest` and `public/staff.webmanifest`. If the design changes a lot, retake the pictures in `public/screenshots`, which Android shows in its install box.
 

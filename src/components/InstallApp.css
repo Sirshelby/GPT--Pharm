@@ -10,3 +10,8 @@
 .install-steps[hidden] {
   display: none;
 }
+
+.install-steps__note {
+  margin-left: -1.25rem;
+  list-style: none;
+}

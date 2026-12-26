@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router";
 
+import InstallApp from "../components/InstallApp.jsx";
 import { Logo } from "../components/Logo.jsx";
 import { supabase } from "../lib/supabase.js";
 import { useStaff } from "./session.jsx";
@@ -104,6 +105,11 @@ export default function LoginPage() {
             >
               {mode === "login" ? "Forgot your password?" : "Back to log in"}
             </button>
+            {mode === "login" && (
+              <InstallApp staff className="staff-link">
+                Install the staff app
+              </InstallApp>
+            )}
           </form>
         )}
       </div>
