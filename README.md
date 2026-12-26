@@ -137,11 +137,26 @@ This creates a `dist/` folder you can put on any static host. Both common hosts 
 - **Vercel:** `vercel.json` handles page routing, security headers and caching.
 - **Netlify:** `netlify.toml` sets the build command, and `public/_redirects` and `public/_headers` do the rest.
 
-The build runs in three steps: Vite builds the site, then builds `src/prerender.jsx` for Node, then `scripts/prerender.js` turns each page listed in `src/content/pages.js` into its own HTML file (`about.html`, `faq.html` and so on) with that page's title and description. Search engines and link previews on WhatsApp and Facebook read those directly. Every other address (`/staff`, `/account`, single products) is served `shell.html` and built in the browser, as before.
+The build runs in three steps: Vite builds the site, then builds `src/prerender.jsx` for Node, then `scripts/prerender.js` turns each page listed in `src/content/pages.js` into its own HTML file (`about.html`, `faq.html` and so on) with that page's title and description. Search engines and link previews on WhatsApp and Facebook read those directly. Every other address (`/account`, single products) is served `shell.html` and built in the browser. The dashboard has its own copy, `staff.html`, so it can be installed as its own app. The last step also writes `sw.js` (see The app on phones).
 
 Because the public pages are built ahead of time, **trigger a new deploy on opening day** (or whenever you change `site.js`) so they say "Now open". The page corrects itself in the browser anyway, but search engines and link previews only see what was built.
 
 If you change the security headers, change them in both places. If you add anything that loads from another domain (analytics, a chat widget, embedded video), add that domain to the `Content-Security-Policy` header or the browser will block it.
+
+## The app on phones
+
+The site installs on a phone as an app, with no app store involved:
+
+- **Android:** "Get the app" in the menu or the footer, or "Install app" in Chrome's own menu.
+- **iPhone and iPad:** open the site in Safari, tap Share, then "Add to Home Screen". Apple doesn't let websites open an install box, so the "Get the app" button shows these steps instead.
+
+The dashboard installs separately as "Pharm Staff", with a darker icon that opens straight on `/staff`. Install it from a page under `/staff`: open your profile menu and choose "Install the staff app". On a phone that will have both, install the staff app first, because Chrome counts `/staff` as part of the public app once that one is installed.
+
+The names, icons and shortcuts are in `public/site.webmanifest` and `public/staff.webmanifest`. If the design changes a lot, retake the pictures in `public/screenshots`, which Android shows in its install box.
+
+**Without a connection,** the public pages still open from a copy kept on the phone, and everything else shows `public/offline.html`. The copy is made by the service worker in `src/sw.js`. It never stores anything from Supabase, so no customer, prescription or stock details are kept on a shared phone. The till and the rest of the dashboard need a connection.
+
+New deploys show up as soon as someone loads a page online. If the service worker ever has to go, don't just delete it, since phones would keep the old one: replace `src/sw.js` with a version that calls `self.registration.unregister()`.
 
 ## Where things are
 
