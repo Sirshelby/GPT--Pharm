@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
 
+import InstallApp from "../components/InstallApp.jsx";
 import { Logo } from "../components/Logo.jsx";
 import { supabase } from "../lib/supabase.js";
 import MfaChallenge from "./MfaChallenge.jsx";
@@ -245,6 +246,10 @@ function ProfileMenu({ member, onSignOut }) {
             <StaffIcon name="shield" />
             Login and security
           </Link>
+          <InstallApp className="profile__item">
+            <StaffIcon name="download" />
+            Install the staff app
+          </InstallApp>
           <button type="button" className="profile__item" onClick={onSignOut}>
             <StaffIcon name="logout" />
             Log out

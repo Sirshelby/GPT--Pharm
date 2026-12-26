@@ -1,0 +1,12 @@
+.install-steps {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+  padding-left: 1.25rem;
+  font-size: var(--step--1);
+  list-style: decimal;
+}
+
+.install-steps[hidden] {
+  display: none;
+}

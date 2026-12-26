@@ -2,6 +2,9 @@
 // page out as real HTML with its own title and description, and keeps an
 // empty copy of index.html as shell.html for every other address, such as
 // /staff, /account and individual products, which build in the browser.
+//
+// It also writes staff.html, the dashboard's own copy of shell.html that
+// installs as a separate app.
 import { readFile, rm, writeFile } from "node:fs/promises";
 
 import { indexedPages } from "../src/content/pages.js";
@@ -12,6 +15,15 @@ const { render } = await import("../dist-ssr/prerender.js");
 
 const template = await readFile("dist/index.html", "utf8");
 await writeFile("dist/shell.html", template);
+
+// Phones read the app's name and icon from the page it's installed from
+const staffPage = template
+  .replace("/site.webmanifest", "/staff.webmanifest")
+  .replace("/apple-touch-icon.png", "/icons/staff-apple-touch-icon.png")
+  .replace(/(name="apple-mobile-web-app-title" content=")[^"]*/, "$1Pharm Staff")
+  .replace(/<title>.*?<\/title>/s, "<title>Staff | GPT Pharm &amp; Meds</title>");
+if (!staffPage.includes("/staff.webmanifest")) throw new Error("staff.html is missing its manifest");
+await writeFile("dist/staff.html", staffPage);
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 

@@ -12,6 +12,9 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./styles/global.css";
 import App from "./App.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import { listenForInstall } from "./lib/install.js";
+
+listenForInstall();
 
 const app = (
   <StrictMode>
