@@ -5,12 +5,22 @@ import { supabase } from "../lib/supabase.js";
 import { formatPrice } from "../lib/catalogue.js";
 import { Empty, LoadError } from "./bits.jsx";
 import CategoryManager from "./CategoryManager.jsx";
+import { useToast } from "./toast.jsx";
+
+// The ids go in the web address of the request, so a long list is sent in parts
+const BATCH = 100;
+
+// Prescription-only and archived products can never be on the website
+const canPublish = (product) => !product.requires_prescription && !product.is_archived;
 
 export default function ProductsList() {
   const [state, setState] = useState({ status: "loading", products: [], categories: [] });
   const [search, setSearch] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [problem, setProblem] = useState("");
+  const [selected, setSelected] = useState(() => new Set());
+  const [saving, setSaving] = useState(false);
+  const notify = useToast();
 
   const load = useCallback(async () => {
     const [products, categories, stock] = await Promise.all([
@@ -50,12 +60,51 @@ export default function ProductsList() {
     load();
   }
 
+  function select(id, on) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  async function setOnWebsite(products, on) {
+    setProblem("");
+    setSaving(true);
+    const ids = products.map((p) => p.id);
+    let failed = false;
+    for (let i = 0; i < ids.length && !failed; i += BATCH) {
+      const { error } = await supabase
+        .from("products")
+        .update({ is_published: on })
+        .in("id", ids.slice(i, i + BATCH));
+      if (error) {
+        console.error(error);
+        failed = true;
+      }
+    }
+    await load();
+    setSaving(false);
+    if (failed) {
+      setProblem("Couldn't update all of those products. Check the list and try again.");
+    } else {
+      setSelected(new Set());
+      notify(`${ids.length} ${ids.length === 1 ? "product" : "products"} ${on ? "now on" : "taken off"} the website`);
+    }
+  }
+
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     return state.products.filter(
       (p) => (showArchived || !p.is_archived) && (!q || p.name.toLowerCase().includes(q))
     );
   }, [state.products, search, showArchived]);
+
+  const selectable = shown.filter(canPublish);
+  const picked = state.products.filter((p) => selected.has(p.id) && canPublish(p));
+  const toShow = picked.filter((p) => !p.is_published);
+  const toHide = picked.filter((p) => p.is_published);
 
   const categoryName = (id) => state.categories.find((c) => c.id === id)?.name ?? "No category";
   const live = state.products.filter((p) => p.is_published).length;
@@ -109,6 +158,50 @@ export default function ProductsList() {
       )}
 
       {shown.length > 0 && (
+        <div className="bulk-bar" role="group" aria-label="Change several products">
+          <button
+            type="button"
+            className="staff-btn staff-btn--small"
+            disabled={saving || selectable.every((p) => selected.has(p.id))}
+            onClick={() => setSelected(new Set([...selected, ...selectable.map((p) => p.id)]))}
+          >
+            Select all
+          </button>
+          <button
+            type="button"
+            className="staff-btn staff-btn--small"
+            disabled={saving || picked.length === 0}
+            onClick={() => setSelected(new Set())}
+          >
+            Deselect all
+          </button>
+          <span className="staff-muted" aria-live="polite">
+            {picked.length} selected
+          </span>
+          {picked.length > 0 && (
+            <span className="bulk-bar__actions">
+              <button
+                type="button"
+                className="staff-btn staff-btn--small staff-btn--primary"
+                disabled={saving || toShow.length === 0}
+                onClick={() => setOnWebsite(toShow, true)}
+              >
+                Put on website
+              </button>
+              <button
+                type="button"
+                className="staff-btn staff-btn--small"
+                disabled={saving || toHide.length === 0}
+                onClick={() => setOnWebsite(toHide, false)}
+              >
+                Take off website
+              </button>
+            </span>
+          )}
+        </div>
+      )}
+
+      {shown.length > 0 && (
         <div className="staff-table-wrap">
           <table className="staff-table staff-table--cards">
             <thead>
@@ -123,14 +216,27 @@ export default function ProductsList() {
               {shown.map((p) => (
                 <tr key={p.id}>
                   <td data-label="Product">
-                    <Link to={`/staff/products/${p.id}`} className="staff-table__link">
-                      {p.name}
-                    </Link>
-                    <span className="staff-table__sub">
-                      {categoryName(p.category_id)}
-                      {p.requires_prescription && " · Prescription only"}
-                      {p.is_archived && " · Archived"}
-                    </span>
+                    <div className="product-pick">
+                      <label className="product-pick__box">
+                        <span className="visually-hidden">Select {p.name}</span>
+                        <input
+                          type="checkbox"
+                          checked={selected.has(p.id) && canPublish(p)}
+                          disabled={saving || !canPublish(p)}
+                          onChange={(event) => select(p.id, event.target.checked)}
+                        />
+                      </label>
+                      <div>
+                        <Link to={`/staff/products/${p.id}`} className="staff-table__link">
+                          {p.name}
+                        </Link>
+                        <span className="staff-table__sub">
+                          {categoryName(p.category_id)}
+                          {p.requires_prescription && " · Prescription only"}
+                          {p.is_archived && " · Archived"}
+                        </span>
+                      </div>
+                    </div>
                   </td>
                   <td data-label="Price">{formatPrice(p.price) ?? <span className="staff-muted">Ask for price</span>}</td>
                   <td data-label="In stock">
