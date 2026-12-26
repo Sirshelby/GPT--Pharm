@@ -408,6 +408,46 @@
   margin-bottom: 1rem;
 }
 
+/* Select all / Deselect all, and what to do with the ticked products */
+.bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.bulk-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.product-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+/* Padding makes the tick box easier to hit with a thumb */
+.product-pick__box {
+  flex: none;
+  margin: -0.625rem 0 -0.625rem -0.75rem;
+  padding: 0.75rem;
+  cursor: pointer;
+}
+
+.product-pick__box input {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--teal-deep);
+}
+
+.product-pick__box:has(:disabled) {
+  cursor: not-allowed;
+}
+
 .staff-search {
   display: flex;
   gap: 0.5rem;
