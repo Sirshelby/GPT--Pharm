@@ -436,6 +436,11 @@
   gap: 0.5rem;
 }
 
+.bulk-bar__note {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .product-pick {
   display: flex;
   align-items: flex-start;

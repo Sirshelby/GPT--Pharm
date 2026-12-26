@@ -13,6 +13,11 @@ const BATCH = 100;
 // Prescription-only and archived products can never be on the website
 const canPublish = (product) => !product.requires_prescription && !product.is_archived;
 
+// Once a product's stock is counted, the batches decide if it's in stock
+const canSetStock = (product) => !product.stock?.is_tracked && !product.is_archived;
+
+const canSelect = (product) => canPublish(product) || canSetStock(product);
+
 export default function ProductsList() {
   const [state, setState] = useState({ status: "loading", products: [], categories: [] });
   const [search, setSearch] = useState("");
@@ -69,7 +74,7 @@ export default function ProductsList() {
     });
   }
 
-  async function setOnWebsite(products, on) {
+  async function updateAll(products, values, outcome) {
     setProblem("");
     setSaving(true);
     const ids = products.map((p) => p.id);
@@ -77,7 +82,7 @@ export default function ProductsList() {
     for (let i = 0; i < ids.length && !failed; i += BATCH) {
       const { error } = await supabase
         .from("products")
-        .update({ is_published: on })
+        .update(values)
         .in("id", ids.slice(i, i + BATCH));
       if (error) {
         console.error(error);
@@ -90,7 +95,7 @@ export default function ProductsList() {
       setProblem("Couldn't update all of those products. Check the list and try again.");
     } else {
       setSelected(new Set());
-      notify(`${ids.length} ${ids.length === 1 ? "product" : "products"} ${on ? "now on" : "taken off"} the website`);
+      notify(`${ids.length} ${ids.length === 1 ? "product" : "products"} ${outcome}`);
     }
   }
 
@@ -101,10 +106,14 @@ export default function ProductsList() {
     );
   }, [state.products, search, showArchived]);
 
-  const selectable = shown.filter(canPublish);
-  const picked = state.products.filter((p) => selected.has(p.id) && canPublish(p));
-  const toShow = picked.filter((p) => !p.is_published);
+  const selectable = shown.filter(canSelect);
+  const picked = state.products.filter((p) => selected.has(p.id) && canSelect(p));
+  const toShow = picked.filter((p) => canPublish(p) && !p.is_published);
   const toHide = picked.filter((p) => p.is_published);
+  const toStock = picked.filter((p) => canSetStock(p) && !p.in_stock);
+  const toUnstock = picked.filter((p) => canSetStock(p) && p.in_stock);
+  const counted = picked.filter((p) => !canSetStock(p)).length;
+  const prescription = picked.filter((p) => !canPublish(p)).length;
 
   const categoryName = (id) => state.categories.find((c) => c.id === id)?.name ?? "No category";
   const live = state.products.filter((p) => p.is_published).length;
@@ -184,7 +193,7 @@ export default function ProductsList() {
                 type="button"
                 className="staff-btn staff-btn--small staff-btn--primary"
                 disabled={saving || toShow.length === 0}
-                onClick={() => setOnWebsite(toShow, true)}
+                onClick={() => updateAll(toShow, { is_published: true }, "now on the website")}
               >
                 Put on website
               </button>
@@ -192,11 +201,33 @@ export default function ProductsList() {
                 type="button"
                 className="staff-btn staff-btn--small"
                 disabled={saving || toHide.length === 0}
-                onClick={() => setOnWebsite(toHide, false)}
+                onClick={() => updateAll(toHide, { is_published: false }, "taken off the website")}
               >
                 Take off website
               </button>
+              <button
+                type="button"
+                className="staff-btn staff-btn--small"
+                disabled={saving || toStock.length === 0}
+                onClick={() => updateAll(toStock, { in_stock: true }, "marked in stock")}
+              >
+                In stock
+              </button>
+              <button
+                type="button"
+                className="staff-btn staff-btn--small"
+                disabled={saving || toUnstock.length === 0}
+                onClick={() => updateAll(toUnstock, { in_stock: false }, "marked out of stock")}
+              >
+                Out of stock
+              </button>
             </span>
+          )}
+          {(counted > 0 || prescription > 0) && (
+            <p className="bulk-bar__note staff-muted">
+              {prescription > 0 && `${prescription} prescription only, so not allowed on the website. `}
+              {counted > 0 && `${counted} counted on the Stock page, so the In stock and Out of stock buttons leave ${counted === 1 ? "it" : "them"} alone.`}
+            </p>
           )}
         </div>
       )}
@@ -221,8 +252,8 @@ export default function ProductsList() {
                         <span className="visually-hidden">Select {p.name}</span>
                         <input
                           type="checkbox"
-                          checked={selected.has(p.id) && canPublish(p)}
-                          disabled={saving || !canPublish(p)}
+                          checked={selected.has(p.id) && canSelect(p)}
+                          disabled={saving || !canSelect(p)}
                           onChange={(event) => select(p.id, event.target.checked)}
                         />
                       </label>
