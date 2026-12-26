@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, NavLink } from "react-router";
 
 import Icon from "./Icon.jsx";
+import InstallApp from "./InstallApp.jsx";
 import { Logo } from "./Logo.jsx";
 
 const FOCUSABLE = "a[href], button:not([disabled])";
@@ -97,6 +98,7 @@ export default function MobileMenu({ open, onClose, links, action }) {
         <Link to={action.to} className="btn btn--primary drawer__cta" onClick={closeAfterNavigating}>
           {action.label}
         </Link>
+        <InstallApp className="btn btn--quiet drawer__install">Get the app</InstallApp>
       </div>
     </div>,
     document.body

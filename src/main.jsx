@@ -12,6 +12,9 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./styles/global.css";
 import App from "./App.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import { listenForInstall } from "./lib/install.js";
+
+listenForInstall();
 
 const app = (
   <StrictMode>
@@ -30,3 +33,11 @@ const app = (
 const root = document.getElementById("root");
 if (root.hasChildNodes() && !window.location.search) hydrateRoot(root, app);
 else createRoot(root).render(app);
+
+// Lets the site open without a connection (see src/sw.js). It waits for the
+// page to finish loading so it never slows down a first visit.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((error) => console.warn("Offline support is off:", error));
+  });
+}

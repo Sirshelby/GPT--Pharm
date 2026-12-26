@@ -1,0 +1,17 @@
+{
+  "id": "/staff",
+  "name": "GPT Pharm Staff",
+  "short_name": "Pharm Staff",
+  "description": "Staff dashboard for GPT Pharm & Meds",
+  "lang": "en-NG",
+  "start_url": "/staff",
+  "scope": "/staff",
+  "display": "standalone",
+  "background_color": "#f2f7f6",
+  "theme_color": "#0f2b29",
+  "icons": [
+    { "src": "/icons/staff-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/staff-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/staff-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

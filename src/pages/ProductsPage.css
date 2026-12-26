@@ -186,6 +186,24 @@
   min-height: 2.75rem;
 }
 
+/* On phones the photo sits beside the name, so more fits on the screen */
+@media (max-width: 559px) {
+  .product {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 0.875rem 1rem;
+  }
+
+  .product > :not(.product__image, .product__body) {
+    grid-column: 1 / -1;
+  }
+
+  .product__image {
+    align-self: start;
+    aspect-ratio: 1;
+  }
+}
+
 /* Placeholder cards while the list loads */
 .product--loading .product__body {
   display: grid;

@@ -89,6 +89,7 @@ const paths = {
     </>
   ),
   logout: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" />,
+  download: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14" />,
   collapse: <path d="M4 5v14M20 12H9m4-4-4 4 4 4" />,
   expand: <path d="M4 5v14M9 12h11m-4-4 4 4-4 4" />,
 };
