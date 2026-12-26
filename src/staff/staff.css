@@ -12,7 +12,7 @@
 .staff-main {
   max-width: 76rem;
   margin-inline: auto;
-  padding: 1.5rem var(--gutter) 4rem;
+  padding: 1.5rem var(--gutter-right) calc(4rem + env(safe-area-inset-bottom)) var(--gutter-left);
 }
 
 /* Shell: sidebar on the left, top bar above the page.
@@ -49,8 +49,10 @@
   flex-direction: column;
   gap: 1rem;
   height: 100vh;
+  height: 100dvh;
   padding: 1rem 0.75rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-right: 1px solid var(--line);
   background: var(--paper);
 }
@@ -172,7 +174,7 @@
   align-items: center;
   gap: 1rem;
   min-height: 3.75rem;
-  padding: 0.5rem var(--gutter);
+  padding: 0.5rem var(--gutter-right) 0.5rem var(--gutter-left);
   border-bottom: 1px solid var(--line);
   background: var(--paper);
 }
@@ -261,6 +263,11 @@
   cursor: pointer;
 }
 
+.profile__menu .install-steps {
+  max-width: 16rem;
+  margin: 0 0.75rem 0.5rem;
+}
+
 .profile__item:hover {
   background: var(--mist);
 }
@@ -275,13 +282,19 @@
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 40;
-    width: min(85vw, 15rem);
+    width: calc(min(85vw, 15rem) + env(safe-area-inset-left));
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    padding-left: calc(0.75rem + env(safe-area-inset-left));
+    /* Hidden as well as off screen, so Tab and screen readers skip it */
+    visibility: hidden;
     transform: translateX(-100%);
-    transition: transform 0.2s var(--ease);
+    transition: transform 0.2s var(--ease), visibility 0s linear 0.2s;
   }
 
   .portal--drawer-open .portal-nav {
+    visibility: visible;
     transform: none;
+    transition-delay: 0s;
   }
 
   /* The collapsed setting only applies on wide screens */
@@ -323,8 +336,8 @@
 /* Toasts */
 .toasts {
   position: fixed;
-  right: 1rem;
-  bottom: 1rem;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 50;
   display: grid;
   gap: 0.5rem;
@@ -682,6 +695,7 @@
 /* Detail pages */
 .detail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -846,6 +860,7 @@
 }
 
 .staff-check input {
+  flex: none;
   width: 1.25rem;
   height: 1.25rem;
   accent-color: var(--teal-deep);
@@ -960,7 +975,7 @@
 }
 
 .message__preview {
-  grid-column: 1 / -1;
+  grid-column: 1;
   grid-row: 2;
   overflow: hidden;
   white-space: nowrap;
@@ -1090,7 +1105,7 @@ body:has(.staff) {
 
   .staff-table--cards tr {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem 1rem;
     padding: 1rem;
     border-bottom: 1px solid var(--line);
@@ -1103,6 +1118,7 @@ body:has(.staff) {
   .staff-table--cards td {
     padding: 0;
     border: 0;
+    overflow-wrap: anywhere;
   }
 
   .staff-table--cards td[data-label]::before {
@@ -1131,6 +1147,27 @@ body:has(.staff) {
 
   .filter-tabs {
     border-radius: var(--radius-lg);
+  }
+
+  .staff-table--cards .staff-select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Tables that stay tables scroll sideways, with the first column pinned
+     so it's clear which row you're reading */
+  .staff-table:not(.staff-table--cards) :is(th[scope="row"], thead th:first-child) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 7rem;
+    background: var(--paper);
+  }
+
+  .permissions__grid :is(th[scope="row"], thead th:first-child) {
+    min-width: 9rem;
+    max-width: 9rem;
+    white-space: normal;
   }
 }
 
@@ -1266,6 +1303,13 @@ body:has(.staff) {
   font-size: 0.75rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* Stays in view when the grid is scrolled sideways */
+.permissions__area span {
+  position: sticky;
+  left: 1rem;
+  display: inline-block;
 }
 
 /* Activity log */
@@ -1553,6 +1597,7 @@ body:has(.staff) {
 
 .order-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -1603,7 +1648,8 @@ body:has(.staff) {
 }
 
 .order-input {
-  width: 7rem;
+  width: 100%;
+  max-width: 7rem;
   padding: 0.375rem 0.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -1655,6 +1701,7 @@ body:has(.staff) {
 /* The till: search on the left, basket on the right */
 .till {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -1673,6 +1720,7 @@ body:has(.staff) {
 .till__search,
 .till__basket {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -1844,6 +1892,8 @@ body:has(.staff) {
 
 .till__pay {
   flex: 1;
+  min-width: 0;
+  white-space: normal;
   justify-content: center;
 }
 
@@ -1922,6 +1972,7 @@ body:has(.staff) {
 
 .sale-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -2462,3 +2513,86 @@ body:has(.staff) {
   margin-top: 0.75rem;
 }
 
+/* Till and website order lines: the name gets a line to itself on phones */
+@media (max-width: 640px) {
+  .till__line {
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .till__line-name {
+    grid-column: 1 / -1;
+  }
+
+  .till__qty {
+    justify-self: start;
+  }
+
+  .order-items li > span:first-child {
+    flex: 1 0 100%;
+  }
+}
+
+/* On small phones the avatar is enough; the name is still read out */
+@media (max-width: 559px) {
+  .portal-top {
+    gap: 0.25rem;
+  }
+
+  .profile__who {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .profile__button {
+    padding: 0.25rem;
+  }
+}
+
+/* Touch screens: bigger targets, and 16px text in every box so iPhones
+   don't zoom in when one is tapped */
+@media (pointer: coarse) {
+  .staff :is(input, select, textarea) {
+    font-size: 1rem;
+  }
+
+  .staff-btn--small,
+  .filter-tabs__tab,
+  .switch,
+  .staff-select,
+  .order-input,
+  .refund-table input {
+    min-height: 2.75rem;
+  }
+
+  .portal-nav__link {
+    min-height: 2.75rem;
+  }
+
+  .portal-top__menu,
+  .portal-top__bell {
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .till__qty-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .staff-back a,
+  .staff-link,
+  .staff-table__link,
+  .staff-table td > a,
+  .facts a {
+    display: inline-block;
+    margin-block: -0.5rem;
+    padding-block: 0.5rem;
+  }
+}

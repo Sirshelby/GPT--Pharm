@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import Icon from "./Icon.jsx";
+import InstallApp from "./InstallApp.jsx";
 import { Logo } from "./Logo.jsx";
 import { business, footerExtraLinks, navLinks, openingHours } from "../content/site.js";
 import { friendlyTime, phoneHref, whatsappHref } from "../lib/business.js";
@@ -33,6 +34,8 @@ export default function Footer() {
               ))}
             </ul>
           )}
+
+          <InstallApp className="btn site-footer__install">Get the app</InstallApp>
         </div>
 
         <div>

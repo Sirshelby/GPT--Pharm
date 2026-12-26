@@ -56,6 +56,25 @@
   text-align: center;
 }
 
+@media (pointer: coarse) {
+  .basket__qty button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* Name on its own line on phones, with the quantity and price under it */
+@media (max-width: 559px) {
+  .basket__line {
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1rem;
+  }
+
+  .basket__name {
+    grid-column: 1 / -1;
+  }
+}
+
 .basket__price {
   min-width: 5rem;
   text-align: right;

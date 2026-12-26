@@ -63,6 +63,12 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse) {
+  .account-link-button {
+    padding-block: 0.5rem;
+  }
+}
+
 .account-tabs {
   display: flex;
   gap: 0.25rem;
@@ -72,8 +78,9 @@
 }
 
 .account-tabs__tab {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 2.75rem;
+  padding-inline: 0.5rem;
   border: 0;
   border-radius: var(--radius-pill);
   background: none;
@@ -169,6 +176,15 @@
 
 .account-rx__state {
   text-align: right;
+}
+
+@media (max-width: 559px) {
+  .account-rx__state {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 
 .account-rx__note {

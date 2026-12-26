@@ -4,7 +4,7 @@ import { business } from "../content/site.js";
 // Written for the Nigeria Data Protection Act 2023. Have it checked by your
 // lawyer or data protection officer before launch, and update the date below
 // whenever the wording changes.
-const UPDATED = "23 December 2026";
+const UPDATED = "26 December 2026";
 
 const email = business.email ? (
   <a href={`mailto:${business.email}`} className="text-link">
@@ -58,8 +58,9 @@ const sections = [
         <p>
           We don't use advertising or analytics cookies. Your browser keeps a few things on your own
           device so the site works: your login, if you have an account, and what's in your basket. They
-          aren't used to track you, and logging out or clearing your browser removes them. Like almost
-          every website, the company that hosts it keeps short-term technical logs (such as IP addresses
+          aren't used to track you, and logging out or clearing your browser removes them. It also keeps a
+          copy of our public pages, so the site opens on a poor connection. That copy never includes your
+          account, orders or prescriptions. Like almost every website, the company that hosts it keeps short-term technical logs (such as IP addresses
           and browser types) to keep the site secure and working.
         </p>
       </>

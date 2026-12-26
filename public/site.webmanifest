@@ -1,14 +1,28 @@
 {
+  "id": "/",
   "name": "GPT Pharm & Meds",
   "short_name": "GPT Pharm",
-  "description": "Community pharmacy in Abuja",
+  "description": "Community pharmacy in Abuja: products, prescriptions and your account in one place.",
+  "lang": "en-NG",
   "start_url": "/",
-  "display": "browser",
+  "scope": "/",
+  "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#136b66",
+  "categories": ["health", "medical", "shopping"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Products", "url": "/products", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Send a prescription", "short_name": "Prescription", "url": "/prescriptions", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Your account", "short_name": "Account", "url": "/account", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/home.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Home page" },
+    { "src": "/screenshots/services.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Our services" },
+    { "src": "/screenshots/visit.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Opening hours and how to find us" }
   ]
 }

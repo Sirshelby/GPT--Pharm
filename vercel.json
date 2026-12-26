@@ -3,6 +3,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/(staff|admin)/:path*",
+      "destination": "/staff.html"
+    },
+    {
       "source": "/((?!assets/).*)",
       "destination": "/shell.html"
     }

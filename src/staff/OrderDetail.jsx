@@ -170,7 +170,7 @@ function OrderLines({ order, prices }) {
 
   return (
     <>
-      <ul className="customer-rx">
+      <ul className="customer-rx order-items">
         {order.items.map((item) => (
           <li key={item.id}>
             <span>

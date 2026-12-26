@@ -1,5 +1,5 @@
 .site-footer {
-  padding-block: 4.5rem 2rem;
+  padding-block: 4.5rem calc(2rem + env(safe-area-inset-bottom));
   background: var(--pine);
   color: var(--paper);
 }
@@ -39,6 +39,16 @@
   border-radius: 50%;
 }
 
+.site-footer__install {
+  margin-top: 1.5rem;
+  border-color: rgb(255 255 255 / 0.3);
+  background: none;
+}
+
+.site-footer__install:hover {
+  border-color: var(--paper);
+}
+
 .site-footer__heading {
   margin-bottom: 1rem;
   font-family: var(--font-body);
@@ -52,6 +62,24 @@
   font-size: 0.9375rem;
   color: rgb(255 255 255 / 0.7);
   overflow-wrap: anywhere;
+}
+
+/* Easier to tap: the links fill the space between the lines */
+@media (pointer: coarse) {
+  .site-footer__list {
+    gap: 0;
+  }
+
+  .site-footer__list li {
+    padding-block: 0.3125rem;
+  }
+
+  .site-footer__list a,
+  .site-footer__legal a {
+    display: inline-block;
+    margin-block: -0.3125rem;
+    padding-block: 0.625rem;
+  }
 }
 
 .site-footer__time {

@@ -278,7 +278,7 @@ function RolePermissions() {
               <tbody key={area}>
                 <tr>
                   <th scope="rowgroup" colSpan={editableRoles.length + 1} className="permissions__area">
-                    {area}
+                    <span>{area}</span>
                   </th>
                 </tr>
                 {permissions.map((permission) => (
