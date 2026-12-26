@@ -21,6 +21,7 @@ export default function StaffLayout() {
   const [counts, setCounts] = useState({});
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED_KEY) === "1");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const menuButtonRef = useRef(null);
 
   const canSeePrescriptions = member ? can("prescriptions.view") : false;
   const canSeeEnquiries = member ? can("enquiries.view") : false;
@@ -71,6 +72,18 @@ export default function StaffLayout() {
     document.title = "Staff | GPT Pharm & Meds";
     setDrawerOpen(false);
   }, [location.pathname]);
+
+  // Escape closes the phone menu and goes back to the button that opened it
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape") return;
+      setDrawerOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [drawerOpen]);
 
   function toggleCollapsed() {
     setCollapsed((current) => {
@@ -161,6 +174,7 @@ export default function StaffLayout() {
         <div className="portal-body">
           <header className="portal-top">
             <button
+              ref={menuButtonRef}
               type="button"
               className="portal-top__menu"
               aria-controls="portal-nav"
