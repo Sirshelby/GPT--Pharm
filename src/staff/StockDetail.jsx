@@ -6,6 +6,7 @@ import { supabase } from "../lib/supabase.js";
 import { ConfirmButton, Empty, LoadError, Modal } from "./bits.jsx";
 import { formatDate, formatDateTime } from "./format.js";
 import { ADJUST_REASONS, CLASSIFICATIONS, expiryLabel, LAGOS_TODAY, MOVEMENT_LABELS, stockState } from "./inventory.js";
+import { pieceWord, stockText } from "./packs.js";
 import ReceiveStockForm from "./ReceiveStockForm.jsx";
 import { useStaff } from "./session.jsx";
 import { useToast } from "./toast.jsx";
@@ -23,7 +24,7 @@ export default function StockDetail() {
     const [product, stock, batches, movements, staff] = await Promise.all([
       supabase
         .from("products")
-        .select("id, name, generic_name, strength, dosage_form, classification, reorder_level, storage_conditions, is_archived")
+        .select("id, name, generic_name, strength, dosage_form, classification, reorder_level, storage_conditions, is_archived, units_per_pack, unit_name")
         .eq("id", id)
         .maybeSingle(),
       supabase.from("product_stock").select("*").eq("product_id", id).maybeSingle(),
@@ -86,7 +87,7 @@ export default function StockDetail() {
     );
 
   const { product, stock, batches, movements, names } = state;
-  const status = stockState(stock, product.reorder_level);
+  const status = stockState(stock, product.reorder_level * product.units_per_pack);
   const today = LAGOS_TODAY();
   const batchNumber = (batchId) => batches.find((b) => b.id === batchId)?.batch_number;
   const canAdjust = can("inventory.adjust");
@@ -123,19 +124,19 @@ export default function StockDetail() {
 
       <ul className="stat-tiles">
         <li className="stat-tile">
-          <span className="stat-tile__value">{stock?.available ?? 0}</span>
+          <span className="stat-tile__value">{stockText(stock?.available ?? 0, product)}</span>
           <span className="stat-tile__label">Available to sell</span>
         </li>
         <li className="stat-tile">
-          <span className="stat-tile__value">{product.reorder_level}</span>
+          <span className="stat-tile__value">{stockText(product.reorder_level * product.units_per_pack, product)}</span>
           <span className="stat-tile__label">Reorder level</span>
         </li>
         <li className="stat-tile stat-tile--expiring">
-          <span className="stat-tile__value">{stock?.expiring_soon ?? 0}</span>
+          <span className="stat-tile__value">{stockText(stock?.expiring_soon ?? 0, product)}</span>
           <span className="stat-tile__label">Expiring within 90 days</span>
         </li>
         <li className="stat-tile stat-tile--expired">
-          <span className="stat-tile__value">{(stock?.expired ?? 0) + (stock?.on_hold ?? 0)}</span>
+          <span className="stat-tile__value">{stockText((stock?.expired ?? 0) + (stock?.on_hold ?? 0), product)}</span>
           <span className="stat-tile__label">Expired or on hold</span>
         </li>
       </ul>
@@ -153,7 +154,7 @@ export default function StockDetail() {
                   <th scope="col">Batch</th>
                   <th scope="col">Expiry</th>
                   <th scope="col">Quantity</th>
-                  <th scope="col">Cost per unit</th>
+                  <th scope="col">Cost per pack</th>
                   <th scope="col">Status</th>
                   {canAdjust && <th scope="col"><span className="visually-hidden">Actions</span></th>}
                 </tr>
@@ -172,8 +173,8 @@ export default function StockDetail() {
                         {formatDate(batch.expiry_date)}
                         {warning && <span className={`staff-table__sub ${expired ? "stock-danger" : "stock-warning"}`}>{warning}</span>}
                       </td>
-                      <td data-label="Quantity">{batch.quantity}</td>
-                      <td data-label="Cost per unit">{formatPrice(batch.unit_cost) ?? "—"}</td>
+                      <td data-label="Quantity">{stockText(batch.quantity, product)}</td>
+                      <td data-label="Cost per pack">{formatPrice(batch.unit_cost) ?? "—"}</td>
                       <td data-label="Status">
                         <span className={`batch-status batch-status--${batch.status}`}>{batch.status}</span>
                       </td>
@@ -202,7 +203,8 @@ export default function StockDetail() {
                 <div className="activity__line">
                   <strong>
                     <span className={movement.change > 0 ? "stock-in" : "stock-out"}>
-                      {movement.change > 0 ? `+${movement.change}` : movement.change}
+                      {movement.change > 0 && "+"}
+                      {stockText(movement.change, product)}
                     </span>{" "}
                     {MOVEMENT_LABELS[movement.reason]} · batch {batchNumber(movement.batch_id)}
                   </strong>
@@ -223,7 +225,7 @@ export default function StockDetail() {
         <ReceiveStockForm product={product} onDone={changed} />
       </Modal>
       <Modal open={Boolean(modal?.adjust)} title={`Adjust batch ${modal?.adjust?.batch_number ?? ""}`} onClose={() => setModal(null)}>
-        {modal?.adjust && <AdjustForm batch={modal.adjust} onDone={changed} />}
+        {modal?.adjust && <AdjustForm product={product} batch={modal.adjust} onDone={changed} />}
       </Modal>
     </>
   );
@@ -264,7 +266,7 @@ function BatchActions({ batch, onAdjust, onStatus }) {
   );
 }
 
-function AdjustForm({ batch, onDone }) {
+function AdjustForm({ product, batch, onDone }) {
   const [reason, setReason] = useState("adjusted");
   const [direction, setDirection] = useState("out");
   const [amount, setAmount] = useState("");
@@ -286,13 +288,13 @@ function AdjustForm({ batch, onDone }) {
       setProblem(error.code?.startsWith("PT") ? error.message : "That didn't save. Check your connection and try again.");
       return;
     }
-    onDone(`Batch ${batch.batch_number}: ${change > 0 ? "+" : ""}${change} (${chosen.label.toLowerCase()}).`);
+    onDone(`Batch ${batch.batch_number}: ${change > 0 ? "+" : ""}${stockText(change, product)} (${chosen.label.toLowerCase()}).`);
   }
 
   return (
     <form className="staff-form" onSubmit={save}>
       <p className="staff-muted">
-        {batch.quantity} in this batch now. Every adjustment is recorded with your name.
+        {stockText(batch.quantity, product)} in this batch now. Every adjustment is recorded with your name.
       </p>
       <label className="staff-field">
         <span>Reason</span>
@@ -309,16 +311,17 @@ function AdjustForm({ batch, onDone }) {
           <legend>The count was</legend>
           <label>
             <input type="radio" name="direction" checked={direction === "out"} onChange={() => setDirection("out")} />
-            Too high (take units away)
+            Too high (take some away)
           </label>
           <label>
             <input type="radio" name="direction" checked={direction === "in"} onChange={() => setDirection("in")} />
-            Too low (add units)
+            Too low (add some)
           </label>
         </fieldset>
       )}
       <label className="staff-field">
-        <span>How many units</span>
+        <span>How many {product.units_per_pack > 1 ? pieceWord(product) : "units"}</span>
+        {product.units_per_pack > 1 && <small>A full pack is {product.units_per_pack}</small>}
         <input
           type="number"
           min="1"

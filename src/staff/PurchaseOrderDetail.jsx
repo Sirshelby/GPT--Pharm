@@ -30,7 +30,7 @@ export default function PurchaseOrderDetail() {
         .maybeSingle(),
       supabase
         .from("purchase_order_lines")
-        .select("*, product:products(id, name, strength, dosage_form, barcode)")
+        .select("*, product:products(id, name, strength, dosage_form, barcode, pack_size)")
         .eq("order_id", id)
         .order("created_at"),
     ]);
@@ -211,7 +211,7 @@ export default function PurchaseOrderDetail() {
 }
 
 function productLabel(product) {
-  return [product.strength, product.dosage_form].filter(Boolean).join(" · ");
+  return [product.strength, product.dosage_form, product.pack_size].filter(Boolean).join(" · ");
 }
 
 // While it's a draft: change quantities and prices, add and remove items
@@ -243,8 +243,8 @@ function DraftLines({ order, lines, onChange }) {
             <thead>
               <tr>
                 <th scope="col">Product</th>
-                <th scope="col">Quantity</th>
-                <th scope="col">Cost per unit (₦)</th>
+                <th scope="col">Packs</th>
+                <th scope="col">Cost per pack (₦)</th>
                 <th scope="col"><span className="visually-hidden">Remove</span></th>
               </tr>
             </thead>
@@ -255,7 +255,7 @@ function DraftLines({ order, lines, onChange }) {
                     <strong>{line.product.name}</strong>
                     {productLabel(line.product) && <span className="staff-table__sub">{productLabel(line.product)}</span>}
                   </td>
-                  <td data-label="Quantity">
+                  <td data-label="Packs">
                     <input
                       className="order-input"
                       type="number"
@@ -263,11 +263,11 @@ function DraftLines({ order, lines, onChange }) {
                       step="1"
                       inputMode="numeric"
                       defaultValue={line.quantity_ordered}
-                      aria-label={`Quantity of ${line.product.name}`}
+                      aria-label={`Packs of ${line.product.name}`}
                       onBlur={(event) => update(line, "quantity_ordered", event.target.value)}
                     />
                   </td>
-                  <td data-label="Cost per unit (₦)">
+                  <td data-label="Cost per pack (₦)">
                     <input
                       className="order-input"
                       type="number"
@@ -275,7 +275,7 @@ function DraftLines({ order, lines, onChange }) {
                       step="0.01"
                       inputMode="decimal"
                       defaultValue={line.unit_cost ?? ""}
-                      aria-label={`Cost per unit of ${line.product.name}`}
+                      aria-label={`Cost per pack of ${line.product.name}`}
                       onBlur={(event) => update(line, "unit_cost", event.target.value)}
                     />
                   </td>
@@ -382,11 +382,11 @@ function AddLines({ order, lines, onAdded }) {
           </select>
         </label>
         <label className="staff-field">
-          <span>Quantity</span>
+          <span>Packs</span>
           <input type="number" min="1" step="1" inputMode="numeric" value={form.quantity} onChange={set("quantity")} required />
         </label>
         <label className="staff-field">
-          <span>Cost per unit (₦)</span>
+          <span>Cost per pack (₦)</span>
           <input type="number" min="0" step="0.01" inputMode="decimal" value={form.unit_cost} onChange={set("unit_cost")} />
         </label>
         <button type="submit" className="staff-btn staff-btn--primary" disabled={busy}>
@@ -405,9 +405,9 @@ function ReceivedLines({ lines, canReceive, onReceive }) {
         <thead>
           <tr>
             <th scope="col">Product</th>
-            <th scope="col">Ordered</th>
+            <th scope="col">Packs ordered</th>
             <th scope="col">Arrived</th>
-            <th scope="col">Cost per unit</th>
+            <th scope="col">Cost per pack</th>
             {canReceive && <th scope="col" className="no-print"><span className="visually-hidden">Receive</span></th>}
           </tr>
         </thead>
@@ -422,12 +422,12 @@ function ReceivedLines({ lines, canReceive, onReceive }) {
                   </Link>
                   {productLabel(line.product) && <span className="staff-table__sub">{productLabel(line.product)}</span>}
                 </td>
-                <td data-label="Ordered">{line.quantity_ordered}</td>
+                <td data-label="Packs ordered">{line.quantity_ordered}</td>
                 <td data-label="Arrived">
                   {line.quantity_received}
                   {left > 0 && line.quantity_received > 0 && <span className="staff-table__sub stock-warning">{left} still to come</span>}
                 </td>
-                <td data-label="Cost per unit">{formatPrice(line.unit_cost) ?? "—"}</td>
+                <td data-label="Cost per pack">{formatPrice(line.unit_cost) ?? "—"}</td>
                 {canReceive && (
                   <td className="staff-table__actions no-print">
                     {left > 0 && (
@@ -586,7 +586,7 @@ function ReceiveLineForm({ line, onDone }) {
       setProblem(problemText(error));
       return;
     }
-    onDone(`${form.quantity} × ${line.product.name} added to stock (batch ${form.batch_number.trim().toUpperCase()}).`);
+    onDone(`${form.quantity} ${form.quantity === "1" ? "pack" : "packs"} of ${line.product.name} added to stock (batch ${form.batch_number.trim().toUpperCase()}).`);
   }
 
   const tomorrow = new Date(Date.parse(LAGOS_TODAY()) + 86_400_000).toISOString().slice(0, 10);
@@ -594,7 +594,7 @@ function ReceiveLineForm({ line, onDone }) {
   return (
     <form className="staff-form" onSubmit={save}>
       <p className="staff-muted">
-        {left} of {line.quantity_ordered} still to come. If a delivery has more than one batch, receive each batch separately.
+        {left} of {line.quantity_ordered} packs still to come. If a delivery has more than one batch, receive each batch separately.
       </p>
       <div className="staff-form__row">
         <label className="staff-field">
@@ -608,11 +608,11 @@ function ReceiveLineForm({ line, onDone }) {
       </div>
       <div className="staff-form__row">
         <label className="staff-field">
-          <span>Quantity (units)</span>
+          <span>Packs</span>
           <input type="number" min="1" max={left} step="1" inputMode="numeric" value={form.quantity} onChange={set("quantity")} required />
         </label>
         <label className="staff-field">
-          <span>Cost per unit (₦)</span>
+          <span>Cost per pack (₦)</span>
           <input type="number" min="0" step="0.01" inputMode="decimal" value={form.unit_cost} onChange={set("unit_cost")} />
         </label>
       </div>
