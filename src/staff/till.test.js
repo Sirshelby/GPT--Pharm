@@ -7,23 +7,42 @@ import {
   exactMatch,
   refundPreview,
   searchProducts,
+  piecesInBasket,
   setQuantity,
+  setSoldAs,
+  startingOption,
   tillBlock,
 } from "./till.js";
 
 const para = { id: "p", name: "Paracetamol 500mg", price: "500.00", vatable: false, sku: "PARA500", barcode: "6151100012345" };
 const lotion = { id: "l", name: "Body lotion", price: "2150.00", vatable: true, generic_name: null };
 
+const capsules = { id: "c", name: "Flucamed 200mg", price: "6940.00", units_per_pack: 10, unit_name: "capsule", unit_price: "750.00" };
+
 describe("basket", () => {
   it("adds a product, then counts it up instead of adding a second line", () => {
     let basket = addToBasket([], para);
-    basket = addToBasket(basket, para, 2);
-    expect(basket).toEqual([{ product: para, quantity: 3 }]);
+    basket = addToBasket(basket, para, "pack", 2);
+    expect(basket).toEqual([{ product: para, soldAs: "pack", quantity: 3 }]);
   });
 
   it("drops a line when its quantity goes to zero", () => {
-    const basket = setQuantity([{ product: para, quantity: 1 }], "p", 0);
-    expect(basket).toEqual([]);
+    const [line] = addToBasket([], para);
+    expect(setQuantity([line], line, 0)).toEqual([]);
+  });
+
+  it("keeps packs and single tablets apart, and prices each its own way", () => {
+    let basket = addToBasket([], capsules);
+    basket = addToBasket(basket, capsules, "unit", 3);
+    expect(piecesInBasket(basket, "c")).toBe(13);
+    expect(basketTotals(basket).total).toBe(6940 + 3 * 750);
+    expect(setSoldAs(basket, basket[1], "pack")).toEqual([{ product: capsules, soldAs: "pack", quantity: 4 }]);
+  });
+
+  it("starts with single capsules when there isn't a full pack left", () => {
+    expect(startingOption(capsules, 40)).toBe("pack");
+    expect(startingOption(capsules, 6)).toBe("unit");
+    expect(startingOption(capsules, 0)).toBe("pack");
   });
 });
 

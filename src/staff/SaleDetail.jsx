@@ -163,6 +163,7 @@ function RefundForm({ sale, onDone }) {
             <tr key={item.id}>
               <td>
                 {item.product_name}
+                {item.unit_label && ` (${item.unit_label})`}
                 <span className="staff-table__sub">
                   {refundableQuantity(item)} of {item.quantity} can be refunded
                 </span>
@@ -181,7 +182,7 @@ function RefundForm({ sale, onDone }) {
                       [item.id]: Math.min(Math.max(Math.floor(Number(event.target.value) || 0), 0), refundableQuantity(item)),
                     }))
                   }
-                  aria-label={`How many ${item.product_name} are coming back`}
+                  aria-label={`How many ${item.product_name}${item.unit_label ? ` (${item.unit_label})` : ""} are coming back`}
                 />
               </td>
             </tr>

@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { formatPrice } from "../lib/catalogue.js";
 import { supabase } from "../lib/supabase.js";
 import { Empty, LoadError, Modal } from "./bits.jsx";
+import { optionFor, PACK_COLUMNS, sellingOptions, stockText } from "./packs.js";
 import Receipt, { loadReceipt } from "./Receipt.jsx";
 import { useStaff } from "./session.jsx";
 import {
@@ -11,9 +12,13 @@ import {
   basketTotals,
   changeDue,
   exactMatch,
+  linePrice,
   PAYMENT_METHODS,
+  piecesInBasket,
   searchProducts,
   setQuantity,
+  setSoldAs,
+  startingOption,
   tillBlock,
 } from "./till.js";
 
@@ -39,7 +44,7 @@ export default function TillPage() {
     const [products, stock, settings] = await Promise.all([
       supabase
         .from("products")
-        .select("id, name, generic_name, brand_name, sku, barcode, price, classification, vatable, pack_size")
+        .select(`id, name, generic_name, brand_name, sku, barcode, price, classification, vatable, pack_size, ${PACK_COLUMNS}`)
         .eq("is_archived", false)
         .order("name"),
       supabase.from("product_stock").select("product_id, available, is_tracked"),
@@ -78,7 +83,7 @@ export default function TillPage() {
       return;
     }
     setProblem("");
-    setBasket((current) => addToBasket(current, product));
+    setBasket((current) => addToBasket(current, product, startingOption(product, available(product) - piecesInBasket(current, product.id))));
     setQuery("");
     searchRef.current?.focus();
   }
@@ -92,7 +97,7 @@ export default function TillPage() {
 
   const setPay = (field) => (event) => setPayment((current) => ({ ...current, [field]: event.target.value }));
 
-  const overStock = basket.filter((line) => line.quantity > available(line.product));
+  const overStock = basket.filter((line) => piecesInBasket(basket, line.product.id) > available(line.product));
   const cashShort = payment.method === "cash" && payment.tendered !== "" && change < 0;
   const ready = basket.length > 0 && overStock.length === 0 && !cashShort && !busy;
 
@@ -103,7 +108,7 @@ export default function TillPage() {
     setProblem("");
     const discount = canDiscount ? Number(payment.discount || 0) : 0;
     const { data: saleId, error } = await supabase.rpc("complete_sale", {
-      items: basket.map((line) => ({ product_id: line.product.id, quantity: line.quantity })),
+      items: basket.map((line) => ({ product_id: line.product.id, quantity: line.quantity, sold_as: line.soldAs })),
       payment_method: payment.method,
       amount_paid: payment.method === "cash" && payment.tendered !== "" ? Number(payment.tendered) : null,
       payment_reference: payment.method === "cash" ? null : payment.reference,
@@ -175,9 +180,9 @@ export default function TillPage() {
                         {product.name}
                         {product.pack_size && <small>{product.pack_size}</small>}
                       </span>
-                      <span className="till__result-price">{product.price != null ? formatPrice(product.price) : "—"}</span>
+                      <span className="till__result-price">{formatPrice(sellingOptions(product)[0]?.price) ?? "—"}</span>
                       <span className={reason ? "till__result-note stock-danger" : "till__result-note"}>
-                        {reason ?? `${available(product)} in stock`}
+                        {reason ?? `${stockText(available(product), product)} in stock`}
                       </span>
                     </button>
                   </li>
@@ -202,45 +207,71 @@ export default function TillPage() {
             <p className="staff-muted">Empty. Scan or search for a product to start a sale.</p>
           ) : (
             <ul className="till__lines">
-              {basket.map(({ product, quantity }) => (
-                <li key={product.id} className="till__line">
-                  <span className="till__line-name">
-                    {product.name}
-                    <small>{formatPrice(product.price)} each</small>
-                    {quantity > available(product) && <small className="stock-danger">Only {available(product)} in stock</small>}
-                  </span>
-                  <span className="till__qty">
-                    <button
-                      type="button"
-                      className="till__qty-btn"
-                      onClick={() => setBasket((current) => setQuantity(current, product.id, quantity - 1))}
-                      aria-label={`One less ${product.name}`}
-                    >
-                      −
-                    </button>
-                    <input
-                      type="number"
-                      min="0"
-                      step="1"
-                      inputMode="numeric"
-                      value={quantity}
-                      onChange={(event) =>
-                        setBasket((current) => setQuantity(current, product.id, Math.floor(Number(event.target.value) || 0)))
-                      }
-                      aria-label={`Quantity of ${product.name}`}
-                    />
-                    <button
-                      type="button"
-                      className="till__qty-btn"
-                      onClick={() => setBasket((current) => setQuantity(current, product.id, quantity + 1))}
-                      aria-label={`One more ${product.name}`}
-                    >
-                      +
-                    </button>
-                  </span>
-                  <span className="till__line-total">{formatPrice(Number(product.price) * quantity)}</span>
-                </li>
-              ))}
+              {basket.map((line) => {
+                const { product, soldAs, quantity } = line;
+                const options = sellingOptions(product);
+                const option = optionFor(product, soldAs);
+                const words = product.units_per_pack > 1 ? `${product.name}, ${option.label.toLowerCase()}` : product.name;
+                return (
+                  <li key={`${product.id}-${soldAs}`} className="till__line">
+                    <span className="till__line-name">
+                      {product.name}
+                      {options.length > 1 ? (
+                        <select
+                          className="till__sold-as"
+                          value={soldAs}
+                          onChange={(event) => setBasket((current) => setSoldAs(current, line, event.target.value))}
+                          aria-label={`How ${product.name} is sold`}
+                        >
+                          {options.map((choice) => (
+                            <option key={choice.soldAs} value={choice.soldAs}>
+                              {choice.label}, {formatPrice(choice.price)}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <small>
+                          {product.units_per_pack > 1 && `${option.label}, `}
+                          {formatPrice(option.price)} each
+                        </small>
+                      )}
+                      {overStock.includes(line) && (
+                        <small className="stock-danger">Only {stockText(available(product), product)} in stock</small>
+                      )}
+                    </span>
+                    <span className="till__qty">
+                      <button
+                        type="button"
+                        className="till__qty-btn"
+                        onClick={() => setBasket((current) => setQuantity(current, line, quantity - 1))}
+                        aria-label={`One less ${words}`}
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        inputMode="numeric"
+                        value={quantity}
+                        onChange={(event) =>
+                          setBasket((current) => setQuantity(current, line, Math.floor(Number(event.target.value) || 0)))
+                        }
+                        aria-label={`Quantity of ${words}`}
+                      />
+                      <button
+                        type="button"
+                        className="till__qty-btn"
+                        onClick={() => setBasket((current) => setQuantity(current, line, quantity + 1))}
+                        aria-label={`One more ${words}`}
+                      >
+                        +
+                      </button>
+                    </span>
+                    <span className="till__line-total">{formatPrice(Number(linePrice(line)) * quantity)}</span>
+                  </li>
+                );
+              })}
             </ul>
           )}
 
