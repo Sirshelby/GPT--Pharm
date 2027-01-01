@@ -5,6 +5,7 @@ import { approveBlock, dispenseBasket, fillLabel, fillsLeft, startingQuantities 
 const products = new Map([
   ["cipro", { id: "cipro", name: "Ciprofloxacin 500mg", price: 2500, classification: "pom" }],
   ["diaz", { id: "diaz", name: "Diazepam 5mg", price: 800, classification: "controlled" }],
+  ["fluco", { id: "fluco", name: "Flucamed 200mg", price: 6940, units_per_pack: 10, unit_name: "capsule" }],
 ]);
 
 describe("fills", () => {
@@ -37,10 +38,20 @@ describe("dispensing quantities", () => {
 
   it("starts at the prescribed amount, or what's in stock", () => {
     const stock = { cipro: 4, diaz: 30 };
-    expect(startingQuantities(items, (id) => stock[id])).toEqual({ a: 4, b: 7 });
+    expect(startingQuantities(items, (id) => stock[id], products)).toEqual({ a: 4, b: 7 });
+  });
+
+  it("rounds down to whole packs when a product isn't split", () => {
+    const line = [{ id: "c", product_id: "fluco", quantity: 14 }];
+    expect(startingQuantities(line, () => 100, products)).toEqual({ c: 10 });
+  });
+
+  it("charges 10 capsules from a pack of 10 as one pack", () => {
+    const line = [{ id: "c", product_id: "fluco", quantity: 10 }];
+    expect(dispenseBasket(line, products, { c: 10 })).toEqual([{ product: products.get("fluco"), soldAs: "pack", quantity: 1 }]);
   });
 
   it("leaves out lines set to nothing", () => {
-    expect(dispenseBasket(items, products, { a: 3, b: 0 })).toEqual([{ product: products.get("cipro"), quantity: 3 }]);
+    expect(dispenseBasket(items, products, { a: 3, b: 0 })).toEqual([{ product: products.get("cipro"), soldAs: "pack", quantity: 3 }]);
   });
 });

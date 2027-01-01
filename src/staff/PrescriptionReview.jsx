@@ -5,6 +5,7 @@ import { formatPrice } from "../lib/catalogue.js";
 import { supabase } from "../lib/supabase.js";
 import { LoadError, Modal } from "./bits.jsx";
 import { formatDate, formatDateTime } from "./format.js";
+import { mostSellable, PACK_COLUMNS, pieceWord, stockText } from "./packs.js";
 import Receipt, { loadReceipt } from "./Receipt.jsx";
 import { useStaff } from "./session.jsx";
 import { basketTotals, changeDue, PAYMENT_METHODS, searchProducts } from "./till.js";
@@ -30,7 +31,7 @@ export default function PrescriptionReview({ request, names, onChanged }) {
         .order("fill_number"),
       supabase
         .from("products")
-        .select("id, name, generic_name, brand_name, sku, barcode, price, classification, vatable, pack_size, is_archived")
+        .select(`id, name, generic_name, brand_name, sku, barcode, price, classification, vatable, pack_size, is_archived, ${PACK_COLUMNS}`)
         .order("name"),
       supabase.from("product_stock").select("product_id, available"),
       supabase.from("business_settings").select("vat_rate").maybeSingle(),
@@ -138,12 +139,18 @@ function MedicineList({ items, products, editable, requestId, onChanged }) {
                   {item.medicine}
                   {item.directions && <small>{item.directions}</small>}
                 </span>
-                <span className="rx-items__qty">× {item.quantity}</span>
+                <span className="rx-items__qty">
+                  × {item.quantity} {product && pieceWord(product, item.quantity)}
+                </span>
                 <span className="rx-items__product">
                   {product ? (
                     <>
                       {product.name}
-                      {product.price != null && <small>{formatPrice(product.price)} each</small>}
+                      {product.price != null && (
+                        <small>
+                          {formatPrice(product.price)} a pack{product.units_per_pack > 1 && ` of ${product.units_per_pack}`}
+                        </small>
+                      )}
                     </>
                   ) : editable ? (
                     <ProductPicker products={products} onPick={(picked) => match(item.id, picked.id)} label={`Match ${item.medicine}`} />
@@ -209,7 +216,8 @@ function AddMedicine({ requestId, products, onAdded }) {
           <input value={line.medicine} onChange={set("medicine")} required minLength={2} maxLength={200} placeholder="e.g. Amlodipine 5mg od" />
         </label>
         <label className="staff-field rx-add__qty">
-          <span>Quantity</span>
+          <span>Quantity{line.product && ` (${pieceWord(line.product)})`}</span>
+          <small>{line.product && line.product.units_per_pack === 1 ? "Whole packs or bottles" : "Tablets or capsules, not packs"}</small>
           <input type="number" min="1" max="10000" step="1" inputMode="numeric" value={line.quantity} onChange={set("quantity")} required />
         </label>
       </div>
@@ -423,7 +431,7 @@ function Dispensing({ request, state, names, canDispense, onChanged }) {
   const { items, fills, products, stock, vatRate } = state;
   const available = useCallback((productId) => stock.get(productId) ?? 0, [stock]);
   const left = fillsLeft(request, fills.length);
-  const [quantities, setQuantities] = useState(() => startingQuantities(items, available));
+  const [quantities, setQuantities] = useState(() => startingQuantities(items, available, products));
   const [payment, setPayment] = useState(emptyPayment);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -431,15 +439,19 @@ function Dispensing({ request, state, names, canDispense, onChanged }) {
   const key = useRef(crypto.randomUUID());
 
   useEffect(() => {
-    setQuantities(startingQuantities(items, available));
-  }, [items, available]);
+    setQuantities(startingQuantities(items, available, products));
+  }, [items, available, products]);
 
   const basket = dispenseBasket(items, products, quantities);
   const totals = basketTotals(basket, { vatRate });
   const change = payment.method === "cash" ? changeDue(totals.total, payment.tendered) : null;
   const cashShort = payment.method === "cash" && payment.tendered !== "" && change < 0;
   const overStock = items.some((item) => (quantities[item.id] ?? 0) > available(item.product_id));
-  const ready = basket.length > 0 && !overStock && !cashShort && !busy;
+  const unsplit = items.filter((item) => {
+    const quantity = quantities[item.id] ?? 0;
+    return mostSellable(products.get(item.product_id), quantity) !== quantity;
+  });
+  const ready = basket.length > 0 && !overStock && unsplit.length === 0 && !cashShort && !busy;
   const setPay = (field) => (event) => setPayment((current) => ({ ...current, [field]: event.target.value }));
 
   async function dispense(event) {
@@ -534,9 +546,15 @@ function Dispensing({ request, state, names, canDispense, onChanged }) {
                   <span className="rx-items__written">
                     {product?.name}
                     <small>
-                      {item.quantity} prescribed · {inStock} in stock
+                      {item.quantity} {pieceWord(product, item.quantity)} prescribed · {stockText(inStock, product)} in stock
                     </small>
-                    {quantity > inStock && <small className="stock-danger">Only {inStock} in stock</small>}
+                    {quantity > inStock && <small className="stock-danger">Only {stockText(inStock, product)} in stock</small>}
+                    {(unsplit.includes(item) || mostSellable(product, item.quantity) < item.quantity) && (
+                      <small className={unsplit.includes(item) ? "stock-danger" : undefined}>
+                        Sold in whole packs of {product.units_per_pack}. To split a pack, add a price for one {product.unit_name} on the
+                        Products page.
+                      </small>
+                    )}
                   </span>
                   <label className="rx-items__qty">
                     <span className="visually-hidden">Quantity of {product?.name} to hand over</span>
@@ -555,7 +573,8 @@ function Dispensing({ request, state, names, canDispense, onChanged }) {
                       }
                     />
                   </label>
-                  <span className="rx-items__product">{product?.price != null && formatPrice(Number(product.price) * quantity)}</span>
+                  <span className="rx-items__product">{formatPrice(basketTotals(dispenseBasket([item], products, quantities)).total)}
+                    {quantity > 0 && product.units_per_pack > 1 && <small>{stockText(quantity, product)}</small>}</span>
                 </li>
               );
             })}
