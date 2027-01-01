@@ -49,6 +49,7 @@ export default function Receipt({ sale, items, refunds = [], cashier, footer }) 
                 {item.product_name}
                 <span className="receipt__qty">
                   {item.quantity} × {formatPrice(item.unit_price)}
+                  {item.unit_label && ` (${item.unit_label})`}
                 </span>
                 {item.prescription_item?.directions && (
                   <span className="receipt__qty">{item.prescription_item.directions}</span>

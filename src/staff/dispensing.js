@@ -1,6 +1,8 @@
 // Wording and checks for reviewing and dispensing prescriptions. The
 // database enforces all of this again; these keep the screens honest.
 
+import { mostSellable, splitIntoPacks } from "./packs.js";
+
 export const REVIEW_STATES = {
   pending: "Waiting for a pharmacist",
   approved: "Approved",
@@ -26,15 +28,24 @@ export function approveBlock(items, products) {
   return null;
 }
 
-// What to hand over this time: the prescribed amount, or what's on the
-// shelf if that's less
-export function startingQuantities(items, available) {
-  return Object.fromEntries(items.map((item) => [item.id, Math.max(0, Math.min(item.quantity, available(item.product_id)))]));
+// What to hand over this time: the prescribed amount, or less if the shelf
+// is short or the product only comes in whole packs
+export function startingQuantities(items, available, products) {
+  return Object.fromEntries(
+    items.map((item) => {
+      const most = Math.max(0, Math.min(item.quantity, available(item.product_id)));
+      return [item.id, mostSellable(products.get(item.product_id), most)];
+    }),
+  );
 }
 
-// Shape the lines for the till's basket sums
+// Shape the lines for the till's basket sums. Prescriptions count tablets,
+// so each one is split into packs, strips and singles.
 export function dispenseBasket(items, products, quantities) {
   return items
     .filter((item) => (quantities[item.id] ?? 0) > 0)
-    .map((item) => ({ product: products.get(item.product_id), quantity: quantities[item.id] }));
+    .flatMap((item) => {
+      const product = products.get(item.product_id);
+      return splitIntoPacks(product, quantities[item.id]).lines.map((line) => ({ product, ...line }));
+    });
 }

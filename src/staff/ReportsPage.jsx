@@ -8,11 +8,15 @@ import { Empty, FilterTabs, LoadError } from "./bits.jsx";
 import { downloadCsv } from "./csv.js";
 import { formatDate } from "./format.js";
 import { LAGOS_TODAY } from "./inventory.js";
+import { stockText } from "./packs.js";
 import { marginPercent, RANGES, rangeFor, sumBy } from "./reports.js";
 
 const money = (value) => (value == null ? "—" : formatPrice(value));
 const percent = (value) => (value == null ? "—" : `${value}%`);
 const number = (value) => Number(value).toLocaleString("en-NG");
+// Quantities come back in tablets. The page shows packs and loose tablets;
+// the spreadsheet and the totals use packs, so 6 of a 12-pack is 0.5.
+const packs = (r, pieces) => Math.round((pieces / (r.units_per_pack ?? 1)) * 100) / 100;
 const shortDay = new Intl.DateTimeFormat("en-NG", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 // Each report: the function that produces it, and its columns. A column's
@@ -53,8 +57,8 @@ const REPORTS = {
     note: "Best sellers first, by money taken after discounts and refunds.",
     columns: [
       { label: "Product", value: (r) => r.product_name, show: (r) => r.product_name },
-      { label: "Sold", value: (r) => r.quantity, show: (r) => number(r.quantity), total: "count" },
-      { label: "Of which dispensed", value: (r) => r.dispensed, show: (r) => number(r.dispensed), total: "count" },
+      { label: "Packs sold", value: (r) => packs(r, r.quantity), show: (r) => stockText(r.quantity, r), total: "count" },
+      { label: "Of which dispensed", value: (r) => packs(r, r.dispensed), show: (r) => stockText(r.dispensed, r), total: "count" },
       { label: "Revenue", value: (r) => Number(r.revenue), show: (r) => money(r.revenue), total: "money", strong: true },
       { label: "Cost", value: (r) => Number(r.cost), show: (r) => money(r.cost), total: "money" },
       {
@@ -73,7 +77,7 @@ const REPORTS = {
     note: "Sellable stock on hand today: in date, not on hold or recalled.",
     columns: [
       { label: "Product", value: (r) => r.product_name, show: (r) => r.product_name },
-      { label: "In stock", value: (r) => r.available, show: (r) => number(r.available), total: "count" },
+      { label: "In stock", value: (r) => packs(r, r.available), show: (r) => stockText(r.available, r), total: "count" },
       { label: "Value at cost", value: (r) => Number(r.cost_value), show: (r) => money(r.cost_value), total: "money", strong: true },
       { label: "Value at shelf price", value: (r) => (r.retail_value == null ? null : Number(r.retail_value)), show: (r) => money(r.retail_value), total: "money" },
       { label: "Next expiry", value: (r) => r.next_expiry, show: (r) => formatDate(r.next_expiry) },
@@ -120,6 +124,18 @@ export default function ReportsPage() {
     if (error) {
       console.error(error);
       setState({ status: "failed", rows: [], message: error.code?.startsWith("PT") ? error.message : null });
+      return;
+    }
+    // The product reports count in tablets, so they need the pack sizes
+    if (data.some((row) => row.product_id)) {
+      const sizes = await supabase.from("products").select("id, units_per_pack, unit_name").gt("units_per_pack", 1);
+      if (sizes.error) {
+        console.error(sizes.error);
+        setState({ status: "failed", rows: [], message: null });
+        return;
+      }
+      const byId = new Map(sizes.data.map(({ id, ...size }) => [id, size]));
+      setState({ status: "ready", rows: data.map((row) => ({ ...row, ...byId.get(row.product_id) })) });
       return;
     }
     setState({ status: "ready", rows: data });

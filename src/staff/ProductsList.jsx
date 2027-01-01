@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase.js";
 import { formatPrice } from "../lib/catalogue.js";
 import { Empty, LoadError } from "./bits.jsx";
 import CategoryManager from "./CategoryManager.jsx";
+import { stockText } from "./packs.js";
 import { useToast } from "./toast.jsx";
 
 // The ids go in the web address of the request, so a long list is sent in parts
@@ -26,7 +27,7 @@ export default function ProductsList() {
     const [products, categories, stock] = await Promise.all([
       supabase
         .from("products")
-        .select("id, slug, name, price, in_stock, is_published, is_archived, requires_prescription, category_id, updated_at")
+        .select("id, slug, name, price, in_stock, is_published, is_archived, requires_prescription, category_id, updated_at, units_per_pack, unit_name")
         .order("name"),
       supabase.from("product_categories").select("id, slug, name, sort_order").order("sort_order").order("name"),
       supabase.from("product_stock").select("product_id, available, is_tracked"),
@@ -243,7 +244,7 @@ export default function ProductsList() {
                     {p.stock?.is_tracked ? (
                       // Counted stock decides this; link to the batches instead of a switch
                       <Link to={`/staff/inventory/${p.id}`} className="staff-link">
-                        {p.stock.available > 0 ? `${p.stock.available} in stock` : "Out of stock"}
+                        {p.stock.available > 0 ? `${stockText(p.stock.available, p)} in stock` : "Out of stock"}
                       </Link>
                     ) : (
                       <Switch checked={p.in_stock} label={`${p.name} in stock`} onChange={() => toggle(p, "in_stock")} />

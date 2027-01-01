@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase.js";
 import { Empty, FilterTabs, LoadError, Modal } from "./bits.jsx";
 import { formatDate } from "./format.js";
 import { expiryLabel, LAGOS_TODAY, stockState } from "./inventory.js";
+import { stockText } from "./packs.js";
 import ReceiveStockForm from "./ReceiveStockForm.jsx";
 import { useStaff } from "./session.jsx";
 import { useToast } from "./toast.jsx";
@@ -21,7 +22,7 @@ export default function InventoryPage() {
     const [products, stock, alerts] = await Promise.all([
       supabase
         .from("products")
-        .select("id, name, strength, dosage_form, barcode, sku, reorder_level")
+        .select("id, name, strength, dosage_form, barcode, sku, reorder_level, units_per_pack, unit_name")
         .eq("is_archived", false)
         .order("name"),
       supabase.from("product_stock").select("*"),
@@ -121,7 +122,7 @@ export default function InventoryPage() {
             </thead>
             <tbody>
               {shown.map((product) => {
-                const status = stockState(product.stock, product.reorder_level);
+                const status = stockState(product.stock, product.reorder_level * product.units_per_pack);
                 const next = product.stock?.next_expiry;
                 const warning = next && expiryLabel(next, today);
                 const expiredOnShelf = product.stock?.expired > 0;
@@ -137,13 +138,13 @@ export default function InventoryPage() {
                         </span>
                       )}
                     </td>
-                    <td data-label="Available">{product.stock?.is_tracked ? product.stock.available : "—"}</td>
-                    <td data-label="Reorder at">{product.reorder_level || "—"}</td>
+                    <td data-label="Available">{product.stock?.is_tracked ? stockText(product.stock.available, product) : "—"}</td>
+                    <td data-label="Reorder at">{product.reorder_level ? stockText(product.reorder_level * product.units_per_pack, product) : "—"}</td>
                     <td data-label="Next expiry">
                       {next ? formatDate(next) : "—"}
                       {warning && <span className="staff-table__sub stock-warning">{warning}</span>}
                       {expiredOnShelf && (
-                        <span className="staff-table__sub stock-danger">{product.stock.expired} expired on the shelf</span>
+                        <span className="staff-table__sub stock-danger">{stockText(product.stock.expired, product)} expired on the shelf</span>
                       )}
                     </td>
                     <td data-label="Status">

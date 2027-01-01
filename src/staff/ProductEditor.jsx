@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { supabase } from "../lib/supabase.js";
 import { ConfirmButton, LoadError } from "./bits.jsx";
 import { CLASSIFICATIONS, DOSAGE_FORMS } from "./inventory.js";
+import { packProblems, packRow, plural, UNIT_NAMES } from "./packs.js";
 import { slugify } from "./slugify.js";
 
 const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -33,6 +34,11 @@ const BLANK = {
   barcode: "",
   reorder_level: "0",
   vatable: false,
+  units_per_pack: "1",
+  unit_name: "",
+  unit_price: "",
+  strip_size: "",
+  strip_price: "",
 };
 
 // Optional text fields: blank in the form, null in the database
@@ -89,6 +95,11 @@ export default function ProductEditor() {
           description: data.description ?? "",
           price: data.price ?? "",
           reorder_level: String(data.reorder_level ?? 0),
+          units_per_pack: String(data.units_per_pack ?? 1),
+          unit_price: data.unit_price ?? "",
+          strip_size: String(data.strip_size ?? ""),
+          strip_price: data.strip_price ?? "",
+          unit_name: data.unit_name ?? "",
           ...Object.fromEntries(TEXT_FIELDS.map((field) => [field, data[field] ?? ""])),
         };
         setProduct(loaded);
@@ -155,6 +166,7 @@ export default function ProductEditor() {
     if (barcode && !/^([0-9]{8}|[0-9]{12,14})$/.test(barcode))
       problems.barcode = "A barcode is 8, 12, 13 or 14 digits. Scan it or leave it empty.";
     if (!/^\d+$/.test(product.reorder_level)) problems.reorder_level = "Enter a whole number, or 0 for no warning.";
+    Object.assign(problems, packProblems(product));
     setErrors(problems);
     return Object.keys(problems).length === 0;
   }
@@ -176,6 +188,7 @@ export default function ProductEditor() {
       is_published: isPrescriptionOnly(product.classification) || product.is_archived ? false : product.is_published,
       reorder_level: Number(product.reorder_level),
       vatable: product.vatable,
+      ...packRow(product),
       ...Object.fromEntries(TEXT_FIELDS.map((field) => [field, product[field].trim() || null])),
     };
     if (!tracked) row.in_stock = product.in_stock;
@@ -219,7 +232,9 @@ export default function ProductEditor() {
       setProblem(
         error.code === "23505"
           ? "Another product already has that barcode or SKU."
-          : "Couldn't save the product. Check your connection and try again."
+          : error.code?.startsWith("PT")
+            ? error.message
+            : "Couldn't save the product. Check your connection and try again."
       );
       setSaving(false);
     }
@@ -283,7 +298,7 @@ export default function ProductEditor() {
                 <input value={product.pack_size} maxLength={60} onChange={(e) => set("pack_size", e.target.value)} />
               </Field>
             </div>
-            <Field label="Price in naira" hint="Leave empty to show “Ask for price”." error={errors.price}>
+            <Field label="Price of a pack in naira" hint="Leave empty to show “Ask for price”." error={errors.price}>
               <input
                 inputMode="decimal"
                 value={product.price}
@@ -303,6 +318,8 @@ export default function ProductEditor() {
               />
             </Field>
           </section>
+
+          <PackContents product={product} errors={errors} set={set} />
 
           <section className="panel staff-form">
             <h2>Medicine details</h2>
@@ -359,7 +376,7 @@ export default function ProductEditor() {
                 <input value={product.sku} maxLength={40} onChange={(e) => set("sku", e.target.value)} />
               </Field>
             </div>
-            <Field label="Reorder level" hint="Flag as low stock at or below this many units" error={errors.reorder_level}>
+            <Field label="Reorder level" hint="Flag as low stock at or below this many packs" error={errors.reorder_level}>
               <input inputMode="numeric" value={product.reorder_level} onChange={(e) => set("reorder_level", e.target.value.replace(/\D/g, ""))} />
             </Field>
             {!isNew && (
@@ -458,6 +475,63 @@ export default function ProductEditor() {
         </aside>
       </form>
     </>
+  );
+}
+
+// How many tablets are in a pack, and what strips and singles cost
+function PackContents({ product, errors, set }) {
+  const size = Number(product.units_per_pack);
+  const unit = product.unit_name || "tablet";
+  const money = (name) => (event) => set(name, event.target.value.replace(/[^\d.]/g, ""));
+  const whole = (name) => (event) => set(name, event.target.value.replace(/\D/g, ""));
+
+  return (
+    <section className="panel staff-form">
+      <h2>What's in a pack</h2>
+      <p className="staff-muted">
+        For tablets, capsules and sachets, so the till and prescriptions charge the right amount. Leave it at 1 for a
+        bottle, tube or anything else that's never split.
+      </p>
+      <div className="staff-form__row">
+        <Field label="Number in a pack" error={errors.units_per_pack}>
+          <input
+            inputMode="numeric"
+            value={product.units_per_pack}
+            maxLength={5}
+            onChange={(event) => {
+              whole("units_per_pack")(event);
+              if (!product.unit_name) set("unit_name", UNIT_NAMES.includes(product.dosage_form) ? product.dosage_form : "tablet");
+            }}
+          />
+        </Field>
+        {size > 1 && (
+          <Field label="Each one is a">
+            <select value={unit} onChange={(event) => set("unit_name", event.target.value)}>
+              {UNIT_NAMES.map((name) => (
+                <option key={name} value={name}>
+                  {name.charAt(0).toUpperCase() + name.slice(1)}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+      </div>
+      {size > 1 && (
+        <>
+          <Field label={`Price of one ${unit} in naira`} hint="Leave empty if you only sell whole packs or strips" error={errors.unit_price}>
+            <input inputMode="decimal" value={product.unit_price} onChange={money("unit_price")} placeholder="e.g. 150" />
+          </Field>
+          <div className="staff-form__row">
+            <Field label={`${plural(unit, 2).charAt(0).toUpperCase()}${plural(unit, 2).slice(1)} in a strip`} hint="Leave empty if you don't sell strips" error={errors.strip_size}>
+              <input inputMode="numeric" value={product.strip_size} maxLength={4} onChange={whole("strip_size")} placeholder="e.g. 10" />
+            </Field>
+            <Field label="Price of a strip in naira" hint="For one whole strip" error={errors.strip_price}>
+              <input inputMode="decimal" value={product.strip_price} onChange={money("strip_price")} placeholder="e.g. 1200" />
+            </Field>
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 
